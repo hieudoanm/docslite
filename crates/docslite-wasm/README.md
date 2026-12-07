@@ -26,6 +26,49 @@ pnpm --filter @docslite/wasm run build:wasm
 Requires the `wasm32-unknown-unknown` target and `wasm-bindgen-cli` (installed
 by the Makefile).
 
+## Without the npm registry
+
+Releases attach two artifacts:
+
+- **`docslite-wasm-latest.tgz`** (plus the versioned `docslite-wasm-<ver>.tgz`)
+  — install straight from the release URL:
+
+  ```bash
+  pnpm add https://github.com/hieudoanm/docslite/releases/latest/download/docslite-wasm-latest.tgz
+  # or: npm install <same-url>
+  ```
+
+- **`wasm-docslite.zip`** — the whole `pkg/` bundle (`docslite_wasm.js`,
+  `docslite_wasm_bg.wasm`, `docslite_wasm.d.ts`) for use without a package
+  manager. Unzip it and either:
+
+- **serve it statically** — the glue fetches the `.wasm` relative to itself, so
+  `init()` with no arguments just works:
+
+  ```html
+  <script type="module">
+    import init, { open, insert, find } from "/docslite-wasm/docslite_wasm.js";
+    await init();
+    open("");
+    insert("users", JSON.stringify({ name: "ada" }));
+    console.log(JSON.parse(find("users", "{}")));
+  </script>
+  ```
+
+- **or pass the URL explicitly**:
+  `init('https://example.com/docslite_wasm_bg.wasm')`.
+
+Any static host works — GitHub Pages, unpkg-style CDNs, your own server. In Node
+there is no `fetch` for local files — read the bytes yourself and use
+`initSync`:
+
+```js
+import { readFileSync } from "node:fs";
+import initSync, * as docslite from "./docslite_wasm.js";
+
+initSync(readFileSync("./docslite_wasm_bg.wasm"));
+```
+
 ## Usage
 
 ```ts

@@ -48,6 +48,30 @@ make build-wasm   # cargo build --release --target wasm32-unknown-unknown
 Makefile) first. The package is a pnpm workspace member
 (`pnpm --filter @docslite/wasm run build:wasm`).
 
+Releases attach two artifacts for use without the npm registry:
+
+- **`docslite-wasm-latest.tgz`** — a packable tarball, installable by URL:
+
+  ```bash
+  pnpm add https://github.com/hieudoanm/docslite/releases/latest/download/docslite-wasm-latest.tgz
+  ```
+
+- **`wasm-docslite.zip`** — the whole `pkg/` bundle for use without a package
+  manager. Unzip it, serve the folder statically, and import the glue directly:
+
+```html
+<script type="module">
+  import init, { open, find } from '/docslite-wasm/docslite_wasm.js';
+  await init(); // fetches docslite_wasm_bg.wasm next to the module
+  open('');
+  console.log(JSON.parse(find('users', '{}')));
+</script>
+```
+
+`init()` accepts an explicit URL too (`init('https://…/docslite_wasm_bg.wasm')`)
+if the files live on different hosts. In Node, read the bytes and use `initSync`
+instead — there is no `fetch` for local files.
+
 ## Limits
 
 !!! warning File-backed `.docslite` databases cannot be opened in the browser —

@@ -96,6 +96,53 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  wasm-build:
+    name: WASM - Build
+    # The wasm package ships as a zip on the release; PRs are covered by
+    # `cli-quality`.
+    if: github.event_name != 'pull_request'
+    needs: cli-quality
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2.9.3
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6.1.1
+        with:
+          version: 12.26.0
+      - name: Set up Node.js
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Build wasm package
+        run: make -C crates/docslite-wasm build-wasm
+      - name: Pack tarball + zip bundle
+        run: |
+          mkdir -p dist
+          pnpm --dir crates/docslite-wasm pack --pack-destination "$GITHUB_WORKSPACE/dist"
+          # stable alias so `releases/latest/download/docslite-wasm-latest.tgz` always works
+          cp "$GITHUB_WORKSPACE"/dist/docslite-wasm-*.tgz "$GITHUB_WORKSPACE/dist/docslite-wasm-latest.tgz"
+          cd crates/docslite-wasm/pkg
+          zip -r "$GITHUB_WORKSPACE/dist/wasm-docslite.zip" .
+      - name: Upload artifact
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          # matches the release job's `cli-docslite-*` download pattern
+          name: cli-docslite-wasm
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 7
+
   landing-build:
     name: Landing - Build
     runs-on: ubuntu-latest
@@ -152,7 +199,7 @@ jobs:
   release:
     name: Release
     if: github.ref == 'refs/heads/master'
-    needs: cli-build
+    needs: [cli-build, wasm-build]
     runs-on: ubuntu-latest
     permissions:
       contents: write

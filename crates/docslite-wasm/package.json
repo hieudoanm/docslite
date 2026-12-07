@@ -31,5 +31,8 @@
     "build:wasm": "make build-wasm",
     "build": "make build",
     "format": "make format"
-  }
+  },
+  "files": [
+    "pkg"
+  ]
 }

@@ -1,7 +1,7 @@
 ---
-title: 'Build a React app with docslite'
+title: 'Build a todo app with docslite'
 description:
-  'A task-list app in the browser with zero backend: docslite compiled to WASM
+  'A todo-list app in the browser with zero backend: docslite compiled to WASM
   gives you Mongo-ish queries and updates entirely client-side.'
 author: 'hieudoan'
 date: '2026-12-07'
@@ -9,15 +9,15 @@ order: 1
 tags: ['tutorial', 'react', 'wasm', 'docslite']
 ---
 
-# Build a React app with docslite
+# Build a todo app with docslite
 
 Most "save it locally" tutorials reach for `localStorage` and call it a day.
-That works until you want real queries — "all open tasks due this week, sorted
+That works until you want real queries — "all open todos due this week, sorted
 by priority" is a filter language, not a `JSON.parse` away.
 
 [docslite](https://github.com/hieudoanm/docslite) ships a WASM build
 (`@docslite/wasm`) that runs the same engine as the CLI inside the browser. This
-tutorial builds a small task manager on it: insert, query, update, delete — no
+tutorial builds a small todo list on it: insert, query, update, delete — no
 server, no database file, ~80 lines of app code.
 
 ## Scaffold
@@ -27,7 +27,7 @@ In your project (or a fresh folder with your usual bundler), add a
 
 ```json
 {
-  "name": "taskapp",
+  "name": "todoapp",
   "private": true,
   "type": "module",
   "dependencies": {
@@ -47,21 +47,21 @@ then install:
 npm install
 ```
 
-`@docslite/wasm` is a pnpm workspace package — until it is published to npm,
-install it from the repo instead:
+`@docslite/wasm` is not on the npm registry yet — install the release tarball by
+URL instead of the versioned spec:
 
 ```bash
-npm install github:hieudoanm/docslite#crates/docslite-wasm
+pnpm add https://github.com/hieudoanm/docslite/releases/latest/download/docslite-wasm-latest.tgz
+# or: npm install <same-url>
 ```
 
-and build `pkg/` first (`make -C crates/docslite-wasm build-wasm`), or point
-your bundler at the source directory. The generated `pkg/` is what the package's
-`main`/`exports` resolve to.
+(replace the `"@docslite/wasm": "0.0.1"` line in `package.json` accordingly, or
+just run the command above — it adds the dependency for you).
 
 The app is four files:
 
 ```text
-taskapp/
+todoapp/
 ├── package.json
 ├── index.html
 └── src/
@@ -112,7 +112,7 @@ import init, {
   import_db,
 } from '@docslite/wasm';
 
-export interface Task {
+export interface Todo {
   _id?: string;
   title: string;
   done: boolean;
@@ -128,34 +128,34 @@ const parse = <T>(v: unknown): T => {
 // init() loads the .wasm once; open() resets the in-memory Db.
 export const ready = init().then(() => open(''));
 
-export const addTask = async (task: Omit<Task, '_id'>) =>
-  parse<string>(insert('tasks', JSON.stringify(task)));
+export const addTodo = async (todo: Omit<Todo, '_id'>) =>
+  parse<string>(insert('todos', JSON.stringify(todo)));
 
-export const tasks = async (filter: object = {}, limit = 100) =>
-  parse<Task[]>(
+export const todos = async (filter: object = {}, limit = 100) =>
+  parse<Todo[]>(
     find_opts(
-      'tasks',
+      'todos',
       JSON.stringify(filter),
       JSON.stringify({ sort: [['priority', false]], skip: 0, limit })
     )
   );
 
-export const toggleTask = async (id: string, done: boolean) =>
+export const toggleTodo = async (id: string, done: boolean) =>
   parse<boolean>(
     update(
-      'tasks',
+      'todos',
       JSON.stringify({ _id: id }),
       JSON.stringify({ $set: { done } })
     )
   );
 
-export const deleteTask = async (id: string) =>
-  parse<number>(remove('tasks', JSON.stringify({ _id: id })));
+export const deleteTodo = async (id: string) =>
+  parse<number>(remove('todos', JSON.stringify({ _id: id })));
 
 // Persist the whole DB wherever you like — here, localStorage.
-export const save = () => localStorage.setItem('tasks.db', String(export_db()));
+export const save = () => localStorage.setItem('todos.db', String(export_db()));
 export const load = () => {
-  const raw = localStorage.getItem('tasks.db');
+  const raw = localStorage.getItem('todos.db');
   if (raw) parse<number>(import_db(raw));
 };
 ```
@@ -176,20 +176,20 @@ Two details worth noticing:
 import { useEffect, useState, type FormEvent } from 'react';
 import {
   ready,
-  addTask,
-  tasks,
-  toggleTask,
-  deleteTask,
+  addTodo,
+  todos,
+  toggleTodo,
+  deleteTodo,
   save,
   load,
-  type Task,
+  type Todo,
 } from './db';
 
 const App = () => {
-  const [items, setItems] = useState<Task[]>([]);
+  const [items, setItems] = useState<Todo[]>([]);
   const [title, setTitle] = useState('');
 
-  const refresh = () => tasks({ done: false }).then(setItems);
+  const refresh = () => todos({ done: false }).then(setItems);
 
   useEffect(() => {
     ready.then(() => {
@@ -201,27 +201,27 @@ const App = () => {
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (!title.trim()) return;
-    await addTask({ title: title.trim(), done: false, priority: 'med' });
+    await addTodo({ title: title.trim(), done: false, priority: 'med' });
     setTitle('');
     save();
     refresh();
   };
 
-  const toggle = async (t: Task) => {
-    await toggleTask(t._id!, !t.done);
+  const toggle = async (t: Todo) => {
+    await toggleTodo(t._id!, !t.done);
     save();
     refresh();
   };
 
-  const remove = async (t: Task) => {
-    await deleteTask(t._id!);
+  const remove = async (t: Todo) => {
+    await deleteTodo(t._id!);
     save();
     refresh();
   };
 
   return (
     <main>
-      <h1>Tasks</h1>
+      <h1>Todos</h1>
       <form onSubmit={submit}>
         <input
           value={title}
@@ -257,7 +257,7 @@ Run it with whatever your project already uses (`npm run dev`, `vite`,
 `.wasm` file `@docslite/wasm` ships.
 
 That is the whole app: a form, a list, and docslite doing the storage and
-querying. `tasks({ done: false })` is a real Mongo-style filter; add
+querying. `todos({ done: false })` is a real Mongo-style filter; add
 `{"priority":"high"}` or a dotted path like `{"meta.sprint":3}` and it just
 works.
 

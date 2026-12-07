@@ -4,6 +4,7 @@ import type { FC } from 'react';
 import {
   PiAppleLogo,
   PiCommand,
+  PiFileJs,
   PiLinuxLogo,
   PiTerminal,
   PiWindowsLogo,
@@ -70,12 +71,29 @@ const CLI: DownloadCell[] = [
   },
 ];
 
+const WASM: DownloadCell[] = [
+  {
+    name: 'Browser / Node',
+    icon: PiFileJs,
+    desc: 'wasm-bindgen bundle (@docslite/wasm) — unzip and serve statically, or init() from a URL.',
+    assets: [
+      {
+        label: 'wasm-docslite.zip',
+        href: `${RELEASES}/wasm-docslite.zip`,
+      },
+    ],
+  },
+];
+
 const Downloads: FC = () => (
   <DownloadsTemplate
     title="Download docslite"
     tagline="Documents, queries and updates in a single static binary — fully offline."
     releaseUrl={RELEASE_PAGE}
-    sections={[{ icon: PiTerminal, title: 'CLI', cells: CLI, dropdown: true }]}
+    sections={[
+      { icon: PiTerminal, title: 'CLI', cells: CLI, dropdown: true },
+      { icon: PiFileJs, title: 'WASM', cells: WASM, dropdown: true },
+    ]}
     panels={[
       {
         icon: PiCommand,

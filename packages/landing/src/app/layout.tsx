@@ -15,8 +15,8 @@ const LOGO =
   process.env.NODE_ENV === 'production' ? '/docslite/logo.svg' : '/favicon.svg';
 
 const NAV_LINKS = [
-  { label: 'Docs', href: '/docs/' },
   { label: 'Blog', href: '/blog/' },
+  { label: 'Docs', href: '/docs/' },
   { label: 'Downloads', href: '/downloads/' },
 ];
 

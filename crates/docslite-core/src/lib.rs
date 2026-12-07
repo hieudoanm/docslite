@@ -1,6 +1,4 @@
 #[cfg(feature = "fs")]
-use fs4::fs_std::FileExt;
-#[cfg(feature = "fs")]
 use redb::{ReadableDatabase, ReadableTable};
 use regex::RegexBuilder;
 use serde_json::{Map, Value};
@@ -571,7 +569,7 @@ fn acquire_lock(path: &Path) -> io::Result<File> {
         .create(true)
         .truncate(false)
         .open(&lock_path)?;
-    file.try_lock_exclusive().map_err(|_| {
+    file.try_lock().map_err(|_| {
         io::Error::new(
             io::ErrorKind::WouldBlock,
             format!(

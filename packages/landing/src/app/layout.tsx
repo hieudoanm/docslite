@@ -15,6 +15,7 @@ const LOGO =
   process.env.NODE_ENV === 'production' ? '/docslite/logo.svg' : '/favicon.svg';
 
 const NAV_LINKS = [
+  { label: 'Demo', href: '/demo/' },
   { label: 'Blog', href: '/blog/' },
   { label: 'Docs', href: '/docs/' },
   { label: 'Downloads', href: '/downloads/' },
@@ -89,7 +90,9 @@ const RootLayout: FC<RootLayoutProps> = ({ children }) => (
     data-theme="docslite-dark"
     suppressHydrationWarning
     className={`scroll-smooth antialiased motion-reduce:scroll-auto ${inter.className}`}>
-    <body className="bg-base-100 text-base-content m-0 leading-relaxed">
+    <body
+      className="bg-base-100 text-base-content m-0 leading-relaxed"
+      suppressHydrationWarning>
       <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       <script
         type="application/ld+json"

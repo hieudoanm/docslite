@@ -19,6 +19,7 @@ const sitemap = (): MetadataRoute.Sitemap => {
   }));
   return [
     { url: `${SITE_URL}`, changeFrequency: 'weekly', priority: 1 },
+    { url: `${SITE_URL}demo/`, changeFrequency: 'weekly', priority: 0.8 },
     { url: `${SITE_URL}docs/`, changeFrequency: 'weekly', priority: 0.9 },
     { url: `${SITE_URL}blog/`, changeFrequency: 'weekly', priority: 0.8 },
     { url: `${SITE_URL}downloads/`, changeFrequency: 'weekly', priority: 0.8 },

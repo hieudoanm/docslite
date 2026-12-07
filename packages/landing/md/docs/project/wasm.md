@@ -56,8 +56,9 @@ Releases attach two artifacts for use without the npm registry:
   pnpm add https://github.com/hieudoanm/docslite/releases/latest/download/docslite-wasm-latest.tgz
   ```
 
-- **`wasm-docslite.zip`** — the whole `pkg/` bundle for use without a package
-  manager. Unzip it, serve the folder statically, and import the glue directly:
+- **`docslite-wasm-latest.zip`** — the whole `pkg/` bundle for use without a
+  package manager. Unzip it, serve the folder statically, and import the glue
+  directly:
 
 ```html
 <script type="module">

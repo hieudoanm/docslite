@@ -78,8 +78,8 @@ const WASM: DownloadCell[] = [
     desc: 'wasm-bindgen bundle (@docslite/wasm) — unzip and serve statically, or init() from a URL.',
     assets: [
       {
-        label: 'wasm-docslite.zip',
-        href: `${RELEASES}/wasm-docslite.zip`,
+        label: 'docslite-wasm-latest.zip',
+        href: `${RELEASES}/docslite-wasm-latest.zip`,
       },
     ],
   },

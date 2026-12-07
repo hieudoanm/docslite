@@ -31,7 +31,7 @@ In your project (or a fresh folder with your usual bundler), add a
   "private": true,
   "type": "module",
   "dependencies": {
-    "@docslite/wasm": "0.0.1",
+    "@docslite/wasm": "https://github.com/hieudoanm/docslite/releases/latest/download/docslite-wasm-latest.tgz",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
@@ -156,7 +156,13 @@ export const deleteTodo = async (id: string) =>
 export const save = () => localStorage.setItem('todos.db', String(export_db()));
 export const load = () => {
   const raw = localStorage.getItem('todos.db');
-  if (raw) parse<number>(import_db(raw));
+  if (!raw) return;
+  try {
+    parse<number>(import_db(raw));
+  } catch {
+    // Corrupt or stale save — start fresh instead of crashing.
+    localStorage.removeItem('todos.db');
+  }
 };
 ```
 
@@ -167,7 +173,10 @@ Two details worth noticing:
   descending.
 - The database is **in-memory**. `export_db()` snapshots it to JSON and
   `import_db()` merges it back by `_id` — that pair is your persistence layer.
-  Call `save()` after mutations (or debounce it).
+  Call `save()` after mutations (or debounce it). The same `export_db()` output
+  doubles as a `.docslite` file — the CLI auto-upgrades JSON content to binary
+  on the next write — and `docslite export --jsonl` shows the one-doc-per-line
+  shape if you need it.
 
 ## The app
 

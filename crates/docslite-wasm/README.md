@@ -30,15 +30,14 @@ by the Makefile).
 
 Releases attach two artifacts:
 
-- **`docslite-wasm-latest.tgz`** (plus the versioned `docslite-wasm-<ver>.tgz`)
-  — install straight from the release URL:
+- **`docslite-wasm-latest.tgz`** — install straight from the release URL:
 
   ```bash
   pnpm add https://github.com/hieudoanm/docslite/releases/latest/download/docslite-wasm-latest.tgz
   # or: npm install <same-url>
   ```
 
-- **`wasm-docslite.zip`** — the whole `pkg/` bundle (`docslite_wasm.js`,
+- **`docslite-wasm-latest.zip`** — the whole `pkg/` bundle (`docslite_wasm.js`,
   `docslite_wasm_bg.wasm`, `docslite_wasm.d.ts`) for use without a package
   manager. Unzip it and either:
 

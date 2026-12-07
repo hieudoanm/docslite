@@ -15,6 +15,7 @@
     "predev": "kill-port 3000"
   },
   "dependencies": {
+    "@docslite/wasm": "https://github.com/hieudoanm/docslite/releases/latest/download/docslite-wasm-latest.tgz",
     "@tailwindcss/typography": "0.5.20",
     "daisyui": "5.8.3",
     "highlight.js": "11.12.0",

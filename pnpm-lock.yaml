@@ -211,6 +211,9 @@ importers:
 
   packages/landing:
     dependencies:
+      '@docslite/wasm':
+        specifier: https://github.com/hieudoanm/docslite/releases/latest/download/docslite-wasm-latest.tgz
+        version: https://github.com/hieudoanm/docslite/releases/latest/download/docslite-wasm-latest.tgz
       '@tailwindcss/typography':
         specifier: 0.5.20
         version: 0.5.20(tailwindcss@4.3.5)
@@ -462,6 +465,11 @@ packages:
   '@conventional-changelog/template@1.4.1':
     resolution: {integrity: sha512-mHyyEL0eIEqJ6+aF24+AdZRo4bu4W5GdUiCiCx5X7kfDY51ye8GQJ264uOINObrRSKxtSRCOWPpl9hbOy4UzxQ==}
     engines: {node: '>=22'}
+
+  '@docslite/wasm@https://github.com/hieudoanm/docslite/releases/latest/download/docslite-wasm-latest.tgz':
+    resolution: {integrity: sha512-M6jQwbvrRfuiFF3UFHwlMAeUE3GvKhipoJ1S9EkhUO2+q8D3C+nDkhAZSL+dsn7NpTcyD3ExWVozvB+c/gB9fQ==, tarball: https://github.com/hieudoanm/docslite/releases/latest/download/docslite-wasm-latest.tgz}
+    version: 0.0.1
+    engines: {node: 26.14.0}
 
   '@emnapi/runtime@1.11.3':
     resolution: {integrity: sha512-Xz4Tpyki7XyrpbUK1jR1AhdAdaXyhhY4lZ3neLodmhpuWfy2PAQN5B46sAiU4liOXGLkHypn/qU+jvfWSCYYLA==}
@@ -3422,6 +3430,8 @@ snapshots:
       conventional-commits-parser: 7.1.4
 
   '@conventional-changelog/template@1.4.1': {}
+
+  '@docslite/wasm@https://github.com/hieudoanm/docslite/releases/latest/download/docslite-wasm-latest.tgz': {}
 
   '@emnapi/runtime@1.11.3':
     dependencies:

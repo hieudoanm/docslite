@@ -130,10 +130,10 @@ jobs:
         run: |
           mkdir -p dist
           pnpm --dir crates/docslite-wasm pack --pack-destination "$GITHUB_WORKSPACE/dist"
-          # stable alias so `releases/latest/download/docslite-wasm-latest.tgz` always works
-          cp "$GITHUB_WORKSPACE"/dist/docslite-wasm-*.tgz "$GITHUB_WORKSPACE/dist/docslite-wasm-latest.tgz"
+          # keep only the stable alias so `releases/latest/download/docslite-wasm-latest.tgz` always works
+          mv "$GITHUB_WORKSPACE"/dist/docslite-wasm-*.tgz "$GITHUB_WORKSPACE/dist/docslite-wasm-latest.tgz"
           cd crates/docslite-wasm/pkg
-          zip -r "$GITHUB_WORKSPACE/dist/wasm-docslite.zip" .
+          zip -r "$GITHUB_WORKSPACE/dist/docslite-wasm-latest.zip" .
       - name: Upload artifact
         uses: actions/upload-artifact@v7.0.2
         with:

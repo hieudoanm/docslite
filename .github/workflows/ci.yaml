@@ -205,13 +205,16 @@ jobs:
       - name: Cache cargo
         uses: Swatinem/rust-cache@v2.9.3
       - name: Build staticlib
+        # embed-bitcode=no keeps __LLVM sections out of the archive — Go's
+        # cgo linker rejects them ("disallowed LTO section").
+        env:
+          RUSTFLAGS: -C embed-bitcode=no
         run:
           cargo build --release --target ${{ matrix.target }} -p docslite-sdk-go
-      - name: Strip LLVM sections (cgo rejects them)
+      - name: Stage artifact
         run: |
-          rustup component add llvm-tools
-          ./crates/docslite-sdk-go/strip-bitcode.sh \
-            "target/${{ matrix.target }}/release/libdocslite_sdk_go.a" \
+          mkdir -p dist
+          cp "target/${{ matrix.target }}/release/libdocslite_sdk_go.a" \
             "dist/libdocslite_sdk_go-${{ matrix.target }}.a"
       - name: Upload artifact
         uses: actions/upload-artifact@v7.0.2

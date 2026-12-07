@@ -11,3 +11,6 @@ dist/
 .turbo/
 *.db.json
 *.db.tmp
+
+# wasm-bindgen output (regenerate via make build-wasm)
+crates/docslite-wasm/pkg/

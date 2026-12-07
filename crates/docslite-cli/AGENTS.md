@@ -1,8 +1,11 @@
 # AGENTS.md — crates/docslite-cli (`docslite`)
 
-The `docslite` binary: clap derive CLI over `docslite-core` — `insert`, `find`,
-`update`, `update-many`, `remove`, `count`. Global `--db <file>` (`-d`) selects
-the database file; `-` as a JSON argument reads stdin.
+The `docslite` binary: clap derive CLI over `docslite-core` — `insert`,
+`insert-many`, `find`, `find-one`, `distinct`, `update`, `update-many`,
+`upsert`, `replace-one`, `remove`, `count`, `collections`, `drop`, `export`,
+`import`, `compact`. Global `--db <file>` (`-d`) selects the database file; `-`
+as a JSON argument reads stdin. `find`/`find-one` take `--sort`, `--skip`,
+`--limit`, `--projection`.
 
 ## Commands
 

@@ -1,0 +1,35 @@
+{
+  "name": "@docslite/wasm",
+  "version": "0.0.1",
+  "description": "docslite - WebAssembly bindings for docslite-core",
+  "types": "./pkg/docslite_wasm.d.ts",
+  "main": "./pkg/docslite_wasm.js",
+  "exports": {
+    ".": {
+      "types": "./pkg/docslite_wasm.d.ts",
+      "import": "./pkg/docslite_wasm.js"
+    }
+  },
+  "keywords": [
+    "docslite",
+    "document-database",
+    "wasm"
+  ],
+  "author": {
+    "name": "hieudoanm",
+    "email": "hieu.doan.professional@gmail.com",
+    "url": "https://hieudoanm.github.io"
+  },
+  "license": "MIT",
+  "packageManager": "pnpm@12.26.0",
+  "engines": {
+    "node": "26.14.0"
+  },
+  "scripts": {
+    "lint": "make lint",
+    "test": "make test",
+    "build:wasm": "make build-wasm",
+    "build": "make build",
+    "format": "make format"
+  }
+}

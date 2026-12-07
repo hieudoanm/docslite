@@ -207,6 +207,8 @@ importers:
         specifier: 2.11.14
         version: 2.11.14
 
+  crates/docslite-wasm: {}
+
   packages/landing:
     dependencies:
       '@tailwindcss/typography':

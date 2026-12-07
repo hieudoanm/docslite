@@ -22,11 +22,14 @@ containing JSON) uses the legacy JSON object:
 - The JSON file is pretty-printed; it is meant to be human-readable.
 - A JSON `.docslite` is read normally and rewritten as binary on the next save;
   `docslite --db <file> compact` forces the conversion.
+- Redb writes are incremental: only collections touched since the last save are
+  rewritten inside one write transaction (removing a document rewrites its whole
+  collection, since indices shift).
 
 ## `_id`
 
-- If the inserted document has a string `_id`, it is kept (duplicates are not
-  checked — caller's responsibility, like early Mongo).
+- If the inserted document has a string `_id`, it is kept — duplicates within
+  the same collection are rejected with an error.
 - Otherwise `new_id()` mints `<unix-nanos-hex><counter-hex>` — unique within a
   process, effectively unique across processes.
 
@@ -43,6 +46,9 @@ containing JSON) uses the legacy JSON object:
 
 ## Consistency model
 
-Single writer per `Db` instance; every mutation is immediately persisted. There
-is no isolation between processes — two processes writing the same file will
-clobber each other (last `save()` wins). This is a documented limit, not a bug.
+Single writer per `Db` instance; every mutation is immediately persisted.
+Concurrent access is serialized by an advisory `<file>.lock` (flock/fcntl): a
+second process opening the same database fails fast with a "locked" error
+instead of clobbering. In-process, don't open two `Db`s on one file — the lock
+is process-scoped, and the second open's writes would still overwrite the
+first's in-memory view on save.

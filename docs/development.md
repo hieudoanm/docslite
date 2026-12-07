@@ -5,12 +5,18 @@
 Cargo workspace, `resolver = "2"`:
 
 - `crates/docslite-core` — package `docslite-core`, lib name `docslite`.
-  Everything lives here: `Db` (open/save/insert/find/update/remove/count),
+  Everything lives here: `Db` (open/memory/save/insert/find/update/remove/
+  count + find_one/distinct/drop_collection/replace_one/upsert/export/import),
   `FindOpts`, the query matcher (`matches`, `field_matches`, `op_matches`,
-  `path_value`), the update applier (`apply_update`, `set_path`, `unset_path`,
-  `ensure_array`), and `value_cmp` for ordering.
+  `eval_expr`, `path_value`), the update applier (`apply_update`, `set_path`,
+  `unset_path`, `ensure_array`, `array_slot`), and `value_cmp` for ordering. The
+  `fs` feature (default) gates the file backend: redb binary format, advisory
+  `<file>.lock`, and incremental per-collection saves. Build with
+  `--no-default-features` for `Db::memory()` only (wasm).
 - `crates/docslite-cli` — package `docslite-cli`, binary `docslite`. clap
   derive; maps subcommands onto `Db` calls.
+- `crates/docslite-wasm` — package `docslite-wasm`, pnpm `@docslite/wasm`.
+  wasm-bindgen exports over `Db::memory()`; `make build-wasm` → `pkg/`.
 
 ## Build & check
 
@@ -38,6 +44,7 @@ make ci        # fmt-check + clippy + test
 ## Tests
 
 Unit tests live in `crates/docslite-core/src/lib.rs` (`#[cfg(test)]`): CRUD
-round-trip incl. reopen-from-disk, query operators + dot paths + sort/limit, and
-update operators. CLI has no tests yet — exercise it via
-`cargo run -p docslite-cli -- --db /tmp/x.db.json ...`.
+round-trip incl. reopen-from-disk, query operators + dot paths + sort/limit,
+update operators, duplicate `_id` rejection, binary-format round-trip and
+JSON→binary upgrade. CLI has no tests yet — exercise it via
+`cargo run -p docslite-cli -- --db /tmp/x.docslite ...`.

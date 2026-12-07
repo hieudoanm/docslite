@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>docslite studio</title>
+    <style>
+      :root {
+        --bg: #0f1115;
+        --panel: #171a21;
+        --border: #2a2f3a;
+        --fg: #d7dae0;
+        --dim: #8b93a3;
+        --acc: #75c99a;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font:
+          13px/1.45 ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          monospace;
+        background: var(--bg);
+        color: var(--fg);
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+      header {
+        padding: 8px 14px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+      header b {
+        color: var(--acc);
+      }
+      header span {
+        color: var(--dim);
+      }
+      main {
+        flex: 1;
+        display: flex;
+        min-height: 0;
+      }
+      #side {
+        width: 200px;
+        border-right: 1px solid var(--border);
+        overflow-y: auto;
+        padding: 6px 0;
+        flex-shrink: 0;
+      }
+      #side div {
+        padding: 5px 14px;
+        cursor: pointer;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      #side div:hover {
+        background: #1e222b;
+      }
+      #side div.on {
+        background: #1e2b24;
+        color: var(--acc);
+      }
+      #main {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+      #bar {
+        display: flex;
+        gap: 8px;
+        padding: 8px 12px;
+        border-bottom: 1px solid var(--border);
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      #bar input[type='text'] {
+        flex: 1;
+        min-width: 160px;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        color: var(--fg);
+        padding: 5px 8px;
+        border-radius: 4px;
+        font: inherit;
+      }
+      button {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        color: var(--fg);
+        padding: 5px 10px;
+        border-radius: 4px;
+        cursor: pointer;
+        font: inherit;
+      }
+      button:hover {
+        border-color: var(--acc);
+        color: var(--acc);
+      }
+      #count {
+        color: var(--dim);
+      }
+      #grid {
+        flex: 1;
+        overflow: auto;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+      }
+      th,
+      td {
+        border-bottom: 1px solid var(--border);
+        padding: 4px 10px;
+        text-align: left;
+        vertical-align: top;
+        max-width: 420px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      th {
+        position: sticky;
+        top: 0;
+        background: var(--panel);
+        color: var(--dim);
+        font-weight: normal;
+        z-index: 1;
+      }
+      td code {
+        color: #9ecbff;
+      }
+      td button {
+        padding: 0 6px;
+        font-size: 11px;
+      }
+      #pager {
+        display: flex;
+        gap: 8px;
+        padding: 6px 12px;
+        border-top: 1px solid var(--border);
+        align-items: center;
+      }
+      #insert {
+        border-top: 1px solid var(--border);
+        padding: 8px 12px;
+        display: none;
+      }
+      #insert textarea {
+        width: 100%;
+        height: 90px;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        color: var(--fg);
+        border-radius: 4px;
+        font: inherit;
+        padding: 6px;
+        resize: vertical;
+      }
+      #msg {
+        color: var(--acc);
+        padding: 0 12px;
+      }
+      .empty {
+        color: var(--dim);
+        padding: 20px;
+      }
+    </style>
+  </head>
+  <body>
+    <header><b>docslite</b><span>studio</span><span id="dbfile"></span></header>
+    <main>
+      <div id="side"></div>
+      <div id="main">
+        <div id="bar">
+          <input
+            id="filter"
+            type="text"
+            placeholder='filter JSON, e.g. {"age":{"$gte":30}}'
+            spellcheck="false" />
+          <button id="apply">Apply</button>
+          <button id="refresh">Refresh</button>
+          <button id="newdoc">+ Doc</button>
+          <span id="count"></span>
+        </div>
+        <div id="grid"><div class="empty">select a collection</div></div>
+        <div id="pager">
+          <button id="prev">&larr;</button><span id="page"></span
+          ><button id="next">&rarr;</button> <span style="flex: 1"></span
+          ><span class="empty" id="hint" style="padding: 0"
+            >limit 200/page</span
+          >
+        </div>
+        <div id="insert">
+          <textarea
+            id="docjson"
+            placeholder='{"name":"ada","age":30}'
+            spellcheck="false"></textarea>
+          <div style="margin-top: 6px; display: flex; gap: 8px">
+            <button id="save">Insert</button><button id="cancel">Cancel</button>
+          </div>
+        </div>
+        <div id="msg"></div>
+      </div>
+    </main>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const PAGE = 200;
+      let coll = null,
+        skip = 0,
+        count = 0,
+        cols = [];
+
+      async function api(path, opts) {
+        const r = await fetch(path, opts);
+        const j = await r.json();
+        if (j.error) throw new Error(j.error);
+        return j;
+      }
+      const enc = encodeURIComponent;
+      function msg(t) {
+        $('msg').textContent = t;
+        setTimeout(() => ($('msg').textContent = ''), 3000);
+      }
+
+      async function loadCollections() {
+        const names = await api('/api/collections');
+        $('side').innerHTML =
+          names
+            .map(
+              (n) =>
+                `<div data-c="${enc(n)}" class="${n === coll ? 'on' : ''}">${esc(n)}</div>`
+            )
+            .join('') || '<div class="empty">no collections</div>';
+        document.querySelectorAll('#side div[data-c]').forEach(
+          (el) =>
+            (el.onclick = () => {
+              coll = decodeURIComponent(el.dataset.c);
+              skip = 0;
+              loadCollections();
+              loadDocs();
+            })
+        );
+      }
+      function esc(s) {
+        return String(s).replace(
+          /[&<>"]/g,
+          (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]
+        );
+      }
+
+      async function loadDocs() {
+        if (!coll) return;
+        const filter = $('filter').value.trim() || '{}';
+        const sort = '{}';
+        const j = await api(
+          `/api/colls/${enc(coll)}/docs?filter=${enc(filter)}&sort=${enc(sort)}&skip=${skip}&limit=${PAGE}`
+        );
+        count = j.count;
+        const docs = j.docs;
+        // columns: _id first, then union of keys in first-seen order
+        cols = ['_id'];
+        for (const d of docs)
+          for (const k of Object.keys(d)) if (!cols.includes(k)) cols.push(k);
+        if (!docs.length) {
+          $('grid').innerHTML = '<div class="empty">no documents</div>';
+          $('count').textContent = `0 / ${count}`;
+          return;
+        }
+        const head =
+          cols.map((c) => `<th>${esc(c)}</th>`).join('') + '<th></th>';
+        const rows = docs
+          .map(
+            (d) =>
+              '<tr>' +
+              cols
+                .map((c) => {
+                  const v = d[c];
+                  const s =
+                    typeof v === 'object' ? JSON.stringify(v) : String(v ?? '');
+                  return `<td title="${esc(s)}"><code>${esc(s.length > 120 ? s.slice(0, 120) + '…' : s)}</code></td>`;
+                })
+                .join('') +
+              `<td><button data-id="${esc(d._id)}">del</button></td></tr>`
+          )
+          .join('');
+        $('grid').innerHTML =
+          `<table><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table>`;
+        $('count').textContent = `${docs.length} shown / ${count} total`;
+        $('page').textContent = `page ${Math.floor(skip / PAGE) + 1}`;
+        document.querySelectorAll('#grid button[data-id]').forEach(
+          (b) =>
+            (b.onclick = async () => {
+              if (!confirm('delete this document?')) return;
+              await api(`/api/colls/${enc(coll)}/remove`, {
+                method: 'POST',
+                body: JSON.stringify({ _id: b.dataset.id }),
+              });
+              msg('deleted');
+              loadDocs();
+              loadCollections();
+            })
+        );
+      }
+
+      $('apply').onclick = () => {
+        skip = 0;
+        loadDocs();
+      };
+      $('refresh').onclick = () => {
+        loadCollections();
+        loadDocs();
+      };
+      $('filter').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          skip = 0;
+          loadDocs();
+        }
+      });
+      $('prev').onclick = () => {
+        skip = Math.max(0, skip - PAGE);
+        loadDocs();
+      };
+      $('next').onclick = () => {
+        if (skip + PAGE < count) {
+          skip += PAGE;
+          loadDocs();
+        }
+      };
+      $('newdoc').onclick = () => {
+        $('insert').style.display =
+          $('insert').style.display === 'block' ? 'none' : 'block';
+        $('docjson').focus();
+      };
+      $('cancel').onclick = () => {
+        $('insert').style.display = 'none';
+      };
+      $('save').onclick = async () => {
+        try {
+          const doc = JSON.parse($('docjson').value);
+          await api(`/api/colls/${enc(coll)}/docs`, {
+            method: 'POST',
+            body: JSON.stringify(doc),
+          });
+          $('docjson').value = '';
+          $('insert').style.display = 'none';
+          msg('inserted');
+          loadDocs();
+          loadCollections();
+        } catch (e) {
+          msg('error: ' + e.message);
+        }
+      };
+
+      loadCollections();
+    </script>
+  </body>
+</html>

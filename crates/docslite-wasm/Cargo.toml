@@ -1,0 +1,15 @@
+[package]
+name = "docslite-wasm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "WebAssembly bindings for the docslite core library"
+
+[lib]
+name = "docslite_wasm"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+docslite-core = { path = "../docslite-core", default-features = false }
+serde_json = "=1.0.157"
+wasm-bindgen = "=0.2.130"

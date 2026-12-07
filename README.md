@@ -52,9 +52,9 @@ See [docs/usage.md](docs/usage.md) for the full query/update reference and
 ## Repository layout
 
 ```
-crates/           # docslite-core (lib) + docslite-cli (binary)
-packages/landing/ # Next.js site → GitHub Pages
-docs/             # usage, development, design series (00–12)
-assets/           # branding + demo assets (svg → png via svg-to-png.sh)
-scripts/          # install helpers
+crates/                  # docslite-core (lib) + docslite-cli (binary) + docslite-wasm (@docslite/wasm)
+packages/landing/        # Next.js site → GitHub Pages
+docs/                    # usage, development, design series (00–12)
+assets/                  # branding + demo assets (svg → png via svg-to-png.sh)
+scripts/                 # install helpers
 ```

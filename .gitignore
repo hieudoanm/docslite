@@ -1,0 +1,13 @@
+/target
+**/*.rs.bk
+Cargo.lock.bak
+.DS_Store
+*.log
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+.turbo/
+*.db.json
+*.db.tmp

@@ -1,0 +1,14 @@
+# docslite
+
+> Embedded document database in a single JSON file — a Mongo-ish subset of the MongoDB API in one Rust binary.
+
+- Repository: https://github.com/hieudoanm/docslite
+- Site: https://hieudoanm.github.io/docslite/
+
+## Commands
+
+- `docslite --db <file> insert <collection> <doc>` — insert a document, prints its `_id`
+- `docslite --db <file> find <collection> [filter]` — query with `$gt/$gte/$lt/$lte/$in/$nin/$exists/$regex`, `$and/$or/$nor`, dotted paths
+- `docslite --db <file> update|update-many <collection> <filter> <update>` — `$set`/`$unset`/`$inc`/`$push`
+- `docslite --db <file> remove|count <collection> [filter]`
+- JSON args accept `-` for stdin; `--db`/`-d` is global

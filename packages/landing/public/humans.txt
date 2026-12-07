@@ -1,0 +1,9 @@
+/* TEAM */
+Project: docslite — documents in a file, queries in a binary
+Site: https://hieudoanm.github.io/docslite/
+Source: https://github.com/hieudoanm/docslite
+
+/* SITE */
+Last update: 2026/12/07
+Language: English
+Doctype: HTML5

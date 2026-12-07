@@ -1,0 +1,138 @@
+@import 'tailwindcss';
+@plugin '@tailwindcss/typography';
+
+@plugin 'daisyui' {
+  themes:
+    docslite-dark --default,
+    docslite-light;
+}
+
+@plugin 'daisyui/theme' {
+  name: 'docslite-light';
+  default: false;
+  prefersdark: false;
+  color-scheme: 'light';
+  --color-base-100: oklch(97.3% 0.003 264.5);
+  --color-base-200: oklch(95.2% 0.006 264.5);
+  --color-base-300: oklch(92.7% 0.009 258.3);
+  --color-base-content: oklch(26% 0.016 264.2);
+  --color-primary: oklch(50% 0.08 160);
+  --color-primary-content: oklch(100% 0 0);
+  --color-secondary: oklch(43% 0.07 160);
+  --color-secondary-content: oklch(100% 0 0);
+  --color-accent: oklch(94% 0.03 160);
+  --color-accent-content: oklch(26% 0.016 264.2);
+  --color-neutral: oklch(26% 0.016 264.2);
+  --color-neutral-content: oklch(97.3% 0.003 264.5);
+  --color-info: oklch(51.7% 0.133 253.9);
+  --color-info-content: oklch(100% 0 0);
+  --color-success: oklch(51.9% 0.104 157.1);
+  --color-success-content: oklch(100% 0 0);
+  --color-warning: oklch(54.2% 0.105 86.3);
+  --color-warning-content: oklch(100% 0 0);
+  --color-error: oklch(55.2% 0.17 18.9);
+  --color-error-content: oklch(100% 0 0);
+  /* Extended Palette */
+  --color-red: oklch(55.2% 0.17 18.9);
+  --color-orange: oklch(53.9% 0.137 45);
+  --color-yellow: oklch(54.2% 0.105 86.3);
+  --color-green: oklch(51.9% 0.104 157.1);
+  --color-blue: oklch(51.7% 0.133 253.9);
+  --color-purple: oklch(51.5% 0.154 295.1);
+  --radius-selector: 0.5rem;
+  --radius-field: 0.25rem;
+  --radius-box: 0.5rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 1;
+  --noise: 0;
+}
+
+/* ---------- docs prose (Tailwind Typography, literal theme values) ---------- */
+
+.prose {
+  --tw-prose-body: var(--color-base-content);
+  --tw-prose-headings: var(--color-base-content);
+  --tw-prose-lead: #6b7280;
+  --tw-prose-links: var(--color-primary);
+  --tw-prose-bold: var(--color-base-content);
+  --tw-prose-counters: #6b7280;
+  --tw-prose-bullets: var(--color-base-300);
+  --tw-prose-hr: var(--color-base-300);
+  --tw-prose-quotes: #6b7280;
+  --tw-prose-quote-borders: var(--color-primary);
+  --tw-prose-captions: #6b7280;
+  --tw-prose-code: var(--color-base-content);
+  --tw-prose-pre-code: #e8e8e8;
+  --tw-prose-pre-bg: #111827;
+  --tw-prose-th-borders: var(--color-base-300);
+  --tw-prose-td-borders: var(--color-base-300);
+}
+
+@plugin 'daisyui/theme' {
+  name: 'docslite-dark';
+  default: true;
+  prefersdark: true;
+  color-scheme: 'dark';
+  --color-base-100: oklch(21.8% 0.012 270.8);
+  --color-base-200: oklch(25.7% 0.016 269.1);
+  --color-base-300: oklch(29.7% 0.019 268);
+  --color-base-content: oklch(93.1% 0.007 268.5);
+  --color-primary: oklch(78% 0.11 158);
+  --color-primary-content: oklch(21.8% 0.012 270.8);
+  --color-secondary: oklch(66% 0.12 160);
+  --color-secondary-content: oklch(21.8% 0.012 270.8);
+  --color-accent: oklch(86% 0.09 160);
+  --color-accent-content: oklch(21.8% 0.012 270.8);
+  --color-neutral: oklch(29.7% 0.019 268);
+  --color-neutral-content: oklch(93.1% 0.007 268.5);
+  --color-info: oklch(72.5% 0.128 256.3);
+  --color-info-content: oklch(21.8% 0.012 270.8);
+  --color-success: oklch(77% 0.107 158.1);
+  --color-success-content: oklch(21.8% 0.012 270.8);
+  --color-warning: oklch(83.9% 0.118 88.2);
+  --color-warning-content: oklch(21.8% 0.012 270.8);
+  --color-error: oklch(69.2% 0.164 17.8);
+  --color-error-content: oklch(21.8% 0.012 270.8);
+  /* Extended Palette */
+  --color-red: oklch(69.2% 0.164 17.8);
+  --color-orange: oklch(76.6% 0.129 51.9);
+  --color-yellow: oklch(83.9% 0.118 88.2);
+  --color-green: oklch(77% 0.107 158.1);
+  --color-blue: oklch(72.5% 0.128 256.3);
+  --color-purple: oklch(72.1% 0.144 295);
+  --radius-selector: 0.5rem;
+  --radius-field: 0.25rem;
+  --radius-box: 0.5rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 1;
+  --noise: 0;
+}
+
+/* theme toggle icons: moon shows in light mode, sun in dark mode */
+[data-theme='docslite-dark'] .theme-icon-moon,
+[data-theme='docslite-light'] .theme-icon-sun {
+  display: none;
+}
+
+[data-theme='docslite-dark'] .prose {
+  --tw-prose-lead: #9ca3af;
+  --tw-prose-counters: #9ca3af;
+  --tw-prose-quotes: #9ca3af;
+  --tw-prose-captions: #9ca3af;
+}
+
+/* ---------- outline buttons: soften so they don't overpower ---------- */
+
+.btn-outline {
+  border-color: color-mix(in oklab, currentColor 30%, transparent);
+  color: color-mix(in oklab, currentColor 80%, transparent);
+}
+
+.btn-outline:hover {
+  border-color: color-mix(in oklab, currentColor 50%, transparent);
+  background-color: color-mix(in oklab, currentColor 8%, transparent);
+}

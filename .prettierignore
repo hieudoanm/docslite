@@ -1,0 +1,11 @@
+node_modules/
+vendor/
+pnpm-lock.yaml
+dist/
+coverage/
+target/
+.next/
+pkg/
+test-results/
+playwright-report/
+.tracers/

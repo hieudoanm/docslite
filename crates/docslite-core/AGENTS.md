@@ -1,8 +1,8 @@
 # docslite-core
 
-Embedded document database: a Mongo-ish subset persisted to a single JSON file.
-See the workspace [README](../../README.md) and
-[docs/usage.md](../../docs/usage.md).
+Embedded document database: a Mongo-ish subset persisted to a single file —
+binary redb for `.docslite` paths, JSON for anything else. See the workspace
+[README](../../README.md) and [docs/usage.md](../../docs/usage.md).
 
 ## API
 

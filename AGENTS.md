@@ -5,9 +5,9 @@ Guide for coding agents working in this repository.
 ## Overview
 
 `docslite` is an embedded document database — a Mongo-ish subset persisted to a
-single JSON file, usable as a Rust library (`docslite-core`, lib name
-`docslite`) or CLI (`docslite-cli`, binary `docslite`). Single static binary, no
-server or runtime dependencies.
+single file (binary redb for `.docslite`, JSON otherwise), usable as a Rust
+library (`docslite-core`, lib name `docslite`) or CLI (`docslite-cli`, binary
+`docslite`). Single static binary, no server or runtime dependencies.
 
 ## Commands
 
@@ -31,7 +31,9 @@ Cargo workspace (`resolver = "2"`, `workspace.package` MIT):
   whole database: `Db` (open/insert/find/update/remove/count), `FindOpts`
   (sort/skip/limit), the query matcher (operators, `$and`/`$or`/ `$nor`,
   dot-paths) and the update applier (`$set`/`$unset`/`$inc`/`$push`).
-  Persistence is one pretty-printed JSON file, written via temp+rename.
+  Persistence is one file, written via temp+rename: redb binary for `.docslite`
+  paths, pretty-printed JSON otherwise (JSON `.docslite` files are read and
+  upgraded on the next save; `compact` forces it).
 - `crates/docslite-cli` — package `docslite-cli`, binary `docslite`. clap derive
   (`Cli`/`Commands`), `--db <file>` global flag, one variant per subcommand.
 - `packages/landing/` — Next.js 16 static-export site (own AGENTS.md); deployed

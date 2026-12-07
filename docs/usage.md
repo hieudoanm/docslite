@@ -1,8 +1,9 @@
 # Usage
 
-`docslite` stores collections of JSON documents in one file. The file is a JSON
-object mapping collection names to arrays of documents; every write is persisted
-immediately (temp file + rename).
+`docslite` stores collections of JSON documents in one file. Files ending in
+`.docslite` use a binary redb format; any other extension (or a `.docslite` file
+still containing JSON) is stored as a JSON object mapping collection names to
+arrays of documents. Every write is persisted immediately (temp file + rename).
 
 ## CLI
 
@@ -12,14 +13,15 @@ docslite --db <file> <command> [args]
 
 `--db`/`-d` is global. JSON arguments accept `-` to read from stdin.
 
-| Command       | Arguments                        | Prints                             |
-| ------------- | -------------------------------- | ---------------------------------- |
-| `insert`      | `<collection> <doc-json>`        | the document `_id`                 |
-| `find`        | `<collection> [filter-json]`     | matching documents as a JSON array |
-| `update`      | `<collection> <filter> <update>` | `1`/`0` (first match only)         |
-| `update-many` | `<collection> <filter> <update>` | number of documents updated        |
-| `remove`      | `<collection> [filter-json]`     | number of documents removed        |
-| `count`       | `<collection> [filter-json]`     | number of matching documents       |
+| Command       | Arguments                        | Prints                                                  |
+| ------------- | -------------------------------- | ------------------------------------------------------- |
+| `insert`      | `<collection> <doc-json>`        | the document `_id`                                      |
+| `find`        | `<collection> [filter-json]`     | matching documents as a JSON array                      |
+| `update`      | `<collection> <filter> <update>` | `1`/`0` (first match only)                              |
+| `update-many` | `<collection> <filter> <update>` | number of documents updated                             |
+| `remove`      | `<collection> [filter-json]`     | number of documents removed                             |
+| `count`       | `<collection> [filter-json]`     | number of matching documents                            |
+| `compact`     | —                                | rewrites the file (upgrades JSON `.docslite` to binary) |
 
 An omitted or `{}` filter matches every document.
 

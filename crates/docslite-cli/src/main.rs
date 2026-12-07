@@ -65,6 +65,8 @@ enum Commands {
         #[arg(default_value = "{}")]
         filter: String,
     },
+    /// Rewrite the DB file in place (`.docslite` files become the binary format).
+    Compact,
 }
 
 fn read_json(arg: &str) -> io::Result<Value> {
@@ -112,6 +114,7 @@ fn run(cli: Cli, db: PathBuf) -> io::Result<()> {
         Commands::Count { collection, filter } => {
             println!("{}", db.count(&collection, &read_json(&filter)?));
         }
+        Commands::Compact => db.compact()?,
     }
     Ok(())
 }

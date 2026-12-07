@@ -2,7 +2,10 @@
 
 ## On-disk format
 
-The database file is a single JSON object:
+The database is one file. A path ending in `.docslite` is stored in a binary
+redb format — a single `docs` table keyed by `"<collection>\u{1}<index>"` with
+each document as compact JSON. Any other path (and `.docslite` files still
+containing JSON) uses the legacy JSON object:
 
 ```json
 {
@@ -16,7 +19,9 @@ The database file is a single JSON object:
 - Top-level keys are collection names; values are arrays of documents.
 - Documents must be JSON objects (`insert` rejects anything else).
 - Key order is not significant; `serde_json::Map` sorts keys.
-- The file is pretty-printed; it is meant to be human-readable.
+- The JSON file is pretty-printed; it is meant to be human-readable.
+- A JSON `.docslite` is read normally and rewritten as binary on the next save;
+  `docslite --db <file> compact` forces the conversion.
 
 ## `_id`
 

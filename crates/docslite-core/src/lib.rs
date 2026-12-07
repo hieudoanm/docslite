@@ -1,3 +1,4 @@
+use redb::{ReadableDatabase, ReadableTable};
 use regex::Regex;
 use serde_json::{Map, Value};
 use std::collections::BTreeMap;
@@ -9,14 +10,29 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 static COUNTER: AtomicU64 = AtomicU64::new(0);
 
-/// Embedded document database: a Mongo-ish subset persisted to one JSON file.
+/// redb table: key = "<collection>\u{1}<idx:012>", value = document JSON.
+const DOCS_TABLE: redb::TableDefinition<&str, &str> = redb::TableDefinition::new("docs");
+
+#[derive(Clone, Copy, PartialEq)]
+enum Format {
+    /// Pretty-printed JSON file (legacy / non-.docslite paths).
+    Json,
+    /// redb binary store — the `.docslite` format.
+    Redb,
+}
+
+/// Embedded document database: a Mongo-ish subset persisted to one file.
+/// `.docslite` paths use the binary redb format; anything else is JSON.
+/// JSON content inside a `.docslite` file is still read and upgraded on
+/// the next save.
 ///
-/// shortcut: whole-file rewrite per mutation — fine for small/local DBs,
-/// upgrade to a real page format (sled/redb) if it outgrows this.
+/// shortcut: whole-store rewrite per mutation — fine for small/local DBs,
+/// upgrade to incremental redb writes if it outgrows this.
 /// shortcut: no indexes — every find is a collection scan; add an index layer
 /// when a query profile shows scans hurting.
 pub struct Db {
     path: PathBuf,
+    format: Format,
     collections: BTreeMap<String, Vec<Value>>,
 }
 
@@ -31,13 +47,26 @@ pub struct FindOpts {
 impl Db {
     pub fn open(path: impl AsRef<Path>) -> io::Result<Self> {
         let path = path.as_ref().to_path_buf();
-        let collections = match fs::read_to_string(&path) {
-            Ok(text) => serde_json::from_str(&text)
-                .map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))?,
-            Err(e) if e.kind() == io::ErrorKind::NotFound => BTreeMap::new(),
-            Err(e) => return Err(e),
+        let is_docslite = path.extension().is_some_and(|e| e == "docslite");
+        let (format, collections) = if is_docslite {
+            match load_binary(&path) {
+                // redb opened it, or the file is missing/empty -> binary mode
+                Ok(Some(collections)) => (Format::Redb, collections),
+                Ok(None) => (Format::Redb, BTreeMap::new()),
+                // Not a redb file: try JSON, then upgrade on next save.
+                Err(_) => {
+                    let collections = load_json(&path)?;
+                    (Format::Redb, collections)
+                }
+            }
+        } else {
+            (Format::Json, load_json(&path)?)
         };
-        Ok(Self { path, collections })
+        Ok(Self {
+            path,
+            format,
+            collections,
+        })
     }
 
     pub fn insert(&mut self, collection: &str, mut doc: Value) -> io::Result<String> {
@@ -199,14 +228,88 @@ impl Db {
         self.collections.keys().map(String::as_str).collect()
     }
 
-    fn save(&self) -> io::Result<()> {
-        let json = serde_json::to_string_pretty(&self.collections)
-            .map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))?;
-        // Write-then-rename so a crash mid-save can't leave a truncated DB file.
-        let tmp = self.path.with_extension("tmp");
-        fs::write(&tmp, json)?;
-        fs::rename(&tmp, &self.path)
+    /// Rewrite the file in the current format without changing data —
+    /// also upgrades a JSON `.docslite` to the binary format.
+    pub fn compact(&mut self) -> io::Result<()> {
+        self.save()
     }
+
+    fn save(&self) -> io::Result<()> {
+        match self.format {
+            Format::Json => {
+                let json = serde_json::to_string_pretty(&self.collections)
+                    .map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))?;
+                // Write-then-rename so a crash mid-save can't leave a truncated DB file.
+                let tmp = self.path.with_extension("tmp");
+                fs::write(&tmp, json)?;
+                fs::rename(&tmp, &self.path)
+            }
+            Format::Redb => save_binary(&self.path, &self.collections),
+        }
+    }
+}
+
+fn load_json(path: &Path) -> io::Result<BTreeMap<String, Vec<Value>>> {
+    match fs::read_to_string(path) {
+        Ok(text) => {
+            serde_json::from_str(&text).map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))
+        }
+        Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(BTreeMap::new()),
+        Err(e) => Err(e),
+    }
+}
+
+/// Open a `.docslite` file as redb. `Ok(None)` = missing/empty file.
+fn load_binary(path: &Path) -> io::Result<Option<BTreeMap<String, Vec<Value>>>> {
+    match fs::metadata(path) {
+        Ok(m) if m.len() > 0 => {}
+        Ok(_) => return Ok(None),
+        Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(None),
+        Err(e) => return Err(e),
+    }
+    let db = redb::Database::open(path).map_err(io::Error::other)?;
+    let rt = db.begin_read().map_err(io::Error::other)?;
+    let table = rt.open_table(DOCS_TABLE).map_err(io::Error::other)?;
+    let mut out: BTreeMap<String, Vec<Value>> = BTreeMap::new();
+    let mut current: Option<String> = None;
+    for entry in table.iter().map_err(io::Error::other)? {
+        let (key, value) = entry.map_err(io::Error::other)?;
+        let (coll, _) = key.value().split_once('\u{1}').unwrap_or((key.value(), ""));
+        if current.as_deref() != Some(coll) {
+            out.entry(coll.to_owned()).or_default();
+            current = Some(coll.to_owned());
+        }
+        let doc: Value = serde_json::from_str(value.value())
+            .map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))?;
+        out.get_mut(coll)
+            .expect("collection just inserted")
+            .push(doc);
+    }
+    Ok(Some(out))
+}
+
+fn save_binary(path: &Path, collections: &BTreeMap<String, Vec<Value>>) -> io::Result<()> {
+    // Write to a sibling temp file, then rename — same crash safety as JSON.
+    let tmp = path.with_extension("tmp");
+    let _ = fs::remove_file(&tmp);
+    {
+        let db = redb::Database::create(&tmp).map_err(io::Error::other)?;
+        let tx = db.begin_write().map_err(io::Error::other)?;
+        {
+            let mut table = tx.open_table(DOCS_TABLE).map_err(io::Error::other)?;
+            for (coll, docs) in collections {
+                for (i, doc) in docs.iter().enumerate() {
+                    let key = format!("{}\u{1}{:012}", coll, i);
+                    let value = doc.to_string();
+                    table
+                        .insert(key.as_str(), value.as_str())
+                        .map_err(io::Error::other)?;
+                }
+            }
+        }
+        tx.commit().map_err(io::Error::other)?;
+    }
+    fs::rename(&tmp, path)
 }
 
 // ---------- matching ----------
@@ -593,6 +696,38 @@ mod tests {
         assert_eq!(doc["nested"]["c"], 3);
         assert_eq!(doc["tags"], json!(["x", "y"]));
 
+        let _ = fs::remove_file(path);
+    }
+
+    #[test]
+    fn docslite_extension_uses_binary_format() {
+        let path = std::env::temp_dir().join(format!("docslite-test-{}.docslite", new_id()));
+        {
+            let mut db = Db::open(&path).unwrap();
+            db.insert("words", json!({"word": "hello", "n": 1}))
+                .unwrap();
+            db.insert("words", json!({"word": "world"})).unwrap();
+        }
+        // Binary file: not JSON text, and round-trips through redb.
+        let head = fs::read(&path).unwrap();
+        assert_ne!(head.first(), Some(&b'{'));
+        let db = Db::open(&path).unwrap();
+        assert_eq!(db.count("words", &json!({})), 2);
+        assert_eq!(db.find("words", &json!({"word": "hello"}))[0]["n"], 1);
+        let _ = fs::remove_file(path);
+    }
+
+    #[test]
+    fn json_docslite_upgrades_to_binary() {
+        let path = std::env::temp_dir().join(format!("docslite-test-{}.docslite", new_id()));
+        fs::write(&path, r#"{"words":[{"_id":"a","word":"hi"}]}"#).unwrap();
+        let mut db = Db::open(&path).unwrap();
+        assert_eq!(db.count("words", &json!({})), 1);
+        db.insert("words", json!({"word": "yo"})).unwrap();
+        let head = fs::read(&path).unwrap();
+        assert_ne!(head.first(), Some(&b'{'));
+        let db = Db::open(&path).unwrap();
+        assert_eq!(db.count("words", &json!({})), 2);
         let _ = fs::remove_file(path);
     }
 }

@@ -3,8 +3,8 @@
 [![CI](https://github.com/hieudoanm/docslite/actions/workflows/ci.yaml/badge.svg?branch=master)](https://github.com/hieudoanm/docslite/actions/workflows/ci.yaml?branch=master)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Embedded document database in a single JSON file — a Mongo-ish subset of the
-MongoDB API in one Rust binary. No server, no runtime dependencies.
+Embedded document database in a single file — a Mongo-ish subset of the MongoDB
+API in one Rust binary. No server, no runtime dependencies.
 
 ![docslite — insert and query documents from the terminal](assets/demo/gif/demo.gif)
 

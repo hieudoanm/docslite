@@ -31,17 +31,17 @@ const FEATURES: Feature[] = [
   {
     icon: PiMagnifyingGlass,
     title: 'Mongo-ish queries',
-    body: '$gt, $gte, $lt, $lte, $in, $nin, $exists, $regex plus $and/$or/$nor — and dotted paths like items.0.qty.',
+    body: '$gt, $gte, $lt, $lte, $in, $nin, $exists, $regex, $size, $all, $elemMatch, $type, $expr — plus $and/$or/$nor and dotted paths like items.0.qty.',
   },
   {
     icon: PiNotePencil,
     title: 'Update operators',
-    body: '$set, $unset, $inc and $push with dotted paths that create missing parents — update one doc or all matches.',
+    body: '$set, $unset, $inc, $mul, $push, $pull, $addToSet, $rename — dotted paths create missing parents; update one doc or all matches.',
   },
   {
     icon: PiGitBranch,
     title: 'Single file',
-    body: 'The whole database is one JSON file, written via temp+rename so a crash never leaves a half-written DB.',
+    body: 'The whole database is one .docslite file — a compact redb binary, written incrementally so a crash never leaves a half-written DB.',
   },
   {
     icon: PiFileJs,
@@ -61,17 +61,17 @@ const FEATURES: Feature[] = [
   {
     icon: PiStack,
     title: 'Small enough to audit',
-    body: 'The core is a few hundred lines you can read in an afternoon — the whole storage format is one JSON file.',
+    body: 'The core is a few hundred lines you can read in an afternoon — queries, updates and the whole storage format included.',
   },
 ];
 
 const HERO_LINES = [
-  '$ docslite --db app.db.json insert users \'{"name":"ada","age":30}\'',
-  '18eef8f4e43e5ec00',
-  '$ docslite --db app.db.json find users \'{"age":{"$gte":18}}\'',
+  '$ docslite --db app.docslite insert users \'{"name":"ada","age":30}\'',
+  '18eefd7e27ce74f80',
+  '$ docslite --db app.docslite find users \'{"age":{"$gte":18}}\'',
   '[',
   '  {',
-  '    "_id": "18eef8f4e43e5ec00",',
+  '    "_id": "18eefd7e27ce74f80",',
   '    "age": 30,',
   '    "name": "ada"',
   '  }',
@@ -85,12 +85,12 @@ const DEMO_TERMINALS: {
   {
     caption: 'Insert & query',
     lines: [
-      '$ docslite --db demo.db.json insert users \'{"name":"ada","age":30,"city":"HN"}\'',
-      '18eef8f4e43e5ec00',
-      '$ docslite --db demo.db.json find users \'{"age":{"$gte":30}}\'',
+      '$ docslite --db demo.docslite insert users \'{"name":"ada","age":30,"city":"HN"}\'',
+      '18eefd7e27ce74f80',
+      '$ docslite --db demo.docslite find users \'{"age":{"$gte":30}}\'',
       '[',
       '  {',
-      '    "_id": "18eef8f4e43e5ec00",',
+      '    "_id": "18eefd7e27ce74f80",',
       '    "age": 30,',
       '    "city": "HN",',
       '    "name": "ada"',
@@ -101,19 +101,29 @@ const DEMO_TERMINALS: {
   {
     caption: 'Update operators',
     lines: [
-      '$ docslite --db demo.db.json update-many users \'{"city":"SG"}\' \'{"$set":{"vip":true},"$push":{"tags":"early"}}\'',
-      '1',
-      '$ docslite --db demo.db.json count users',
+      '$ docslite --db demo.docslite update-many users \'{"city":"SG"}\' \'{"$set":{"vip":true},"$push":{"tags":"early"}}\'',
+      '2',
+      '$ docslite --db demo.docslite count users',
       '3',
     ],
   },
   {
     caption: 'Logical queries',
     lines: [
-      '$ docslite --db demo.db.json find users \'{"$or":[{"age":{"$lt":30}},{"vip":true}]}\'',
+      '$ docslite --db demo.docslite find users \'{"$or":[{"age":{"$lt":30}},{"vip":true}]}\'',
       '[',
       '  {',
-      '    "_id": "18eef8f4e4a638b00",',
+      '    "_id": "18eefd7e2affb7b80",',
+      '    "age": 24,',
+      '    "city": "SG",',
+      '    "name": "minh",',
+      '    "tags": [',
+      '      "early"',
+      '    ],',
+      '    "vip": true',
+      '  },',
+      '  {',
+      '    "_id": "18eefd7e2c4da0300",',
       '    "age": 27,',
       '    "city": "SG",',
       '    "name": "linh",',
@@ -128,10 +138,10 @@ const DEMO_TERMINALS: {
   {
     caption: 'Nested paths',
     lines: [
-      '$ docslite --db demo.db.json find orders \'{"items.0.sku":"a","total":{"$gt":100}}\'',
+      '$ docslite --db demo.docslite find orders \'{"items.0.sku":"a","total":{"$gt":100}}\'',
       '[',
       '  {',
-      '    "_id": "18eef8fd09cd33c00",',
+      '    "_id": "18eefd7e2dcbc0680",',
       '    "items": [',
       '      {',
       '        "qty": 2,',
@@ -148,20 +158,20 @@ const DEMO_TERMINALS: {
 const INSTALL_LINES = [
   '$ cargo install --git https://github.com/hieudoanm/docslite docslite-cli',
   '    Installed package `docslite-cli v0.0.1`',
-  '$ docslite --db app.db.json insert users \'{"name":"ada"}\'',
-  '18eef8f4e43e5ec00',
+  '$ docslite --db app.docslite insert users \'{"name":"ada"}\'',
+  '18eefd7e27ce74f80',
 ];
 
 const HomePage: NextPage = () => (
   <main>
     <Hero
       title="Documents in a file, queries in a binary."
-      description="A Mongo-ish document database that lives in one JSON file — insert, query, update and delete from a single Rust CLI or as a library."
+      description="A Mongo-ish document database that lives in one .docslite file — insert, query, update and delete from a single Rust CLI, a local studio UI, or as a library."
       primary={{ label: 'Get started', href: '#install' }}
       secondary={{ label: 'See it in action', href: '#demo' }}
       stats={[
-        { value: '1', label: 'JSON file' },
-        { value: '10', label: 'query operators' },
+        { value: '1', label: 'binary file' },
+        { value: '16', label: 'query operators' },
         { value: '0', label: 'network calls' },
       ]}>
       <Terminal lines={HERO_LINES} />
@@ -227,7 +237,7 @@ const HomePage: NextPage = () => (
 
     <CTA
       title="Ready to skip the database server?"
-      description="One binary, fully offline — documents, queries and updates in a single JSON file."
+      description="One binary, fully offline — documents, queries and updates in a single .docslite file."
       primary={{ label: 'View on GitHub', href: GITHUB }}
       secondary={{ label: 'Read the README', href: `${GITHUB}#readme` }}
     />

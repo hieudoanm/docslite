@@ -136,3 +136,66 @@
   border-color: color-mix(in oklab, currentColor 50%, transparent);
   background-color: color-mix(in oklab, currentColor 8%, transparent);
 }
+
+/* ---------- highlight.js token colors (follow the active theme) ---------- */
+
+.hljs {
+  display: block;
+  overflow-x: auto;
+  padding: 1em;
+  background: var(--color-base-200);
+  border-radius: 0.5rem;
+}
+
+.prose pre {
+  background: transparent;
+  padding: 0;
+}
+
+.hljs-comment,
+.hljs-quote {
+  color: var(--color-base-content);
+  opacity: 0.55;
+  font-style: italic;
+}
+
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-type,
+.hljs-built_in,
+.hljs-meta .hljs-keyword {
+  color: var(--color-secondary);
+}
+
+.hljs-string,
+.hljs-regexp,
+.hljs-addition,
+.hljs-attribute .hljs-value {
+  color: var(--color-success);
+}
+
+.hljs-number,
+.hljs-literal,
+.hljs-symbol {
+  color: var(--color-warning);
+}
+
+.hljs-title,
+.hljs-title.function_,
+.hljs-name,
+.hljs-section {
+  color: var(--color-primary);
+}
+
+.hljs-attr,
+.hljs-attribute,
+.hljs-variable,
+.hljs-template-variable,
+.hljs-property {
+  color: var(--color-info);
+}
+
+.hljs-deletion,
+.hljs-meta {
+  color: var(--color-error);
+}

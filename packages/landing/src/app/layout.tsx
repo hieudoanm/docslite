@@ -14,10 +14,14 @@ const BASE = process.env.NODE_ENV === 'production' ? '/docslite' : '';
 const LOGO =
   process.env.NODE_ENV === 'production' ? '/docslite/logo.svg' : '/favicon.svg';
 
-const NAV_LINKS = [{ label: 'Downloads', href: '/downloads/' }];
+const NAV_LINKS = [
+  { label: 'Docs', href: '/docs/' },
+  { label: 'Blog', href: '/blog/' },
+  { label: 'Downloads', href: '/downloads/' },
+];
 
 const DESCRIPTION =
-  'Embedded document database in a single JSON file — Mongo-ish queries, updates and deletes in one small Rust binary.';
+  'Embedded document database in a single .docslite file — Mongo-ish queries, updates and deletes in one small Rust binary.';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://hieudoanm.github.io/docslite/'),

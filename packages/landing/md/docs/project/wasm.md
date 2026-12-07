@@ -1,0 +1,56 @@
+---
+title: WASM SDK
+order: 11
+---
+
+# WASM SDK
+
+`@docslite/wasm` exposes the whole engine to JavaScript — the same query and
+update DSL as the CLI — compiled to `wasm32-unknown-unknown` via wasm-bindgen.
+
+## Model
+
+The wasm target has no filesystem, so the SDK wraps **one in-memory `Db`**
+(`Db::memory()`), held in a thread-local:
+
+```ts
+import init, { open, insert, find, export_db } from '@docslite/wasm';
+
+await init(); // browser; initSync() works in Node
+
+open(''); // "" = empty db, or a docslite JSON export to seed
+insert('users', JSON.stringify({ name: 'ada', age: 30 }));
+JSON.parse(find('users', JSON.stringify({ age: { $gte: 18 } })));
+```
+
+- `open(seed_json)` creates/resets the database; pass `export_db()` output
+  (`{"<collection>": [doc, ...]}`) to seed it.
+- Every export takes and returns `JsValue` strings holding serialized JSON —
+  `JSON.parse` the results. Failures come back as `{"error": "..."}` instead of
+  throwing.
+- `export_db()` returns the whole database as JSON — persist it in localStorage,
+  IndexedDB, or a downloaded file.
+
+All 17 operations are exported: `insert`, `insert_many`, `find`, `find_opts`,
+`find_one`, `count`, `distinct`, `update`, `update_many`, `upsert`,
+`replace_one`, `remove`, `collections`, `drop_collection`, `export_db`,
+`import_db`.
+
+## Building
+
+```bash
+cd crates/docslite-wasm
+make build-wasm   # cargo build --release --target wasm32-unknown-unknown
+                  # + wasm-bindgen --target web -> pkg/ (gitignored)
+```
+
+`pkg/` is generated, not committed — consumers run `build:wasm` (or the
+Makefile) first. The package is a pnpm workspace member
+(`pnpm --filter @docslite/wasm run build:wasm`).
+
+## Limits
+
+!!! warning File-backed `.docslite` databases cannot be opened in the browser —
+ship the JSON export instead: `docslite --db words.docslite export words.json`,
+then `open()` with its contents. Large databases are heavy to ship to a page;
+the wasm SDK is best for small/medium working sets.

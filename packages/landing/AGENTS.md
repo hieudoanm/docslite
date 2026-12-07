@@ -22,6 +22,12 @@ pnpm run test:coverage  # vitest + v8, 80% thresholds enforced
 - `src/app/page.tsx` — page content as data passed to the shared components.
 - `src/app/downloads/page.tsx` — release binaries (`cli-docslite-<target>`) and
   the `scripts/install.sh` snippet.
+- `src/app/docs/[[...slug]]/page.tsx` + `src/app/api/search-index/` — docs
+  rendered from `md/docs/**/*.md` via `src/lib/docs.ts` (marked) and
+  `src/lib/sections.ts`; `src/components/DocsSearch.tsx` is the client-side
+  search box.
+- `src/app/blog/` — blog index + `[slug]` rendered from `md/blog/**/*.md` via
+  `src/lib/blog.ts` (reuses the docs.ts markdown helpers).
 - `src/components/molecules/` — shared components (`Navbar`, `Hero`, `Features`,
   `CTA`, `Footer`, `SectionHead`, `Terminal`). These files are **byte-identical
   across all `hieudoanm/*/packages/landing` repos** — do not fork them; pass
@@ -34,7 +40,9 @@ pnpm run test:coverage  # vitest + v8, 80% thresholds enforced
 ## Conventions
 
 - Keep `output: "export"` in `next.config.ts` — the site must build to static
-  HTML in `out/`; no server features or API routes.
+  HTML in `out/`; no server features. The single exception is
+  `src/app/api/search-index/route.ts` (`force-static`), which emits a static
+  JSON search index for the docs pages at build time.
 - `basePath`/`assetPrefix` are `/docslite` in production builds; `next/link` and
   metadata get it automatically, raw `<img src>` paths must include it (see the
   `LOGO` constant in `layout.tsx`).

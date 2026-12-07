@@ -5,7 +5,7 @@ order: 11
 
 # WASM SDK
 
-`@docslite/wasm` exposes the whole engine to JavaScript — the same query and
+`@docslite/sdk` exposes the whole engine to JavaScript — the same query and
 update DSL as the CLI — compiled to `wasm32-unknown-unknown` via wasm-bindgen.
 
 ## Model
@@ -14,7 +14,7 @@ The wasm target has no filesystem, so the SDK wraps **one in-memory `Db`**
 (`Db::memory()`), held in a thread-local:
 
 ```ts
-import init, { open, insert, find, export_db } from '@docslite/wasm';
+import init, { open, insert, find, export_db } from '@docslite/sdk';
 
 await init(); // browser; initSync() works in Node
 
@@ -39,30 +39,31 @@ All 17 operations are exported: `insert`, `insert_many`, `find`, `find_opts`,
 ## Building
 
 ```bash
-cd crates/docslite-wasm
+cd crates/docslite-sdk-wasm
 make build-wasm   # cargo build --release --target wasm32-unknown-unknown
                   # + wasm-bindgen --target web -> pkg/ (gitignored)
 ```
 
 `pkg/` is generated, not committed — consumers run `build:wasm` (or the
 Makefile) first. The package is a pnpm workspace member
-(`pnpm --filter @docslite/wasm run build:wasm`).
+(`pnpm --filter @docslite/sdk run build:wasm`).
 
 Releases attach two artifacts for use without the npm registry:
 
-- **`docslite-wasm-latest.tgz`** — a packable tarball, installable by URL:
+- **`docslite-sdk-wasm-latest.tar.gz`** — a packable tarball, installable by
+  URL:
 
   ```bash
-  pnpm add https://github.com/hieudoanm/docslite/releases/latest/download/docslite-wasm-latest.tgz
+  pnpm add https://github.com/hieudoanm/docslite/releases/latest/download/docslite-sdk-wasm-latest.tar.gz
   ```
 
-- **`docslite-wasm-latest.zip`** — the whole `pkg/` bundle for use without a
+- **`docslite-sdk-wasm-latest.zip`** — the whole `pkg/` bundle for use without a
   package manager. Unzip it, serve the folder statically, and import the glue
   directly:
 
 ```html
 <script type="module">
-  import init, { open, find } from '/docslite-wasm/docslite_wasm.js';
+  import init, { open, find } from '/docslite-sdk-wasm/docslite_wasm.js';
   await init(); // fetches docslite_wasm_bg.wasm next to the module
   open('');
   console.log(JSON.parse(find('users', '{}')));

@@ -1,0 +1,9 @@
+{
+  "name": "docslite-example-node",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@docslite/sdk": "link:../../crates/docslite-sdk-wasm",
+    "express": "^5.0.0"
+  }
+}

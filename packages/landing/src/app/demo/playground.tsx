@@ -9,7 +9,7 @@ import init, {
   insert,
   open,
   remove,
-} from '@docslite/wasm';
+} from '@docslite/sdk';
 import { useEffect, useMemo, useState } from 'react';
 import type { FC } from 'react';
 import {

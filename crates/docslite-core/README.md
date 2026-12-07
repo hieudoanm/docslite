@@ -59,8 +59,8 @@ Update documents are objects whose keys are all `$`-operators:
 ## Cargo feature `fs` (default)
 
 `fs` gates redb + file locks. Disable it (`default-features = false`) for
-`wasm32-unknown-unknown` — only `Db::memory()` is usable there. `docslite-wasm`
-does exactly this.
+`wasm32-unknown-unknown` — only `Db::memory()` is usable there.
+`docslite-sdk-wasm` does exactly this.
 
 ## Limits
 

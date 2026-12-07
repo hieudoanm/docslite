@@ -15,8 +15,9 @@ Cargo workspace, `resolver = "2"`:
   `--no-default-features` for `Db::memory()` only (wasm).
 - `crates/docslite-cli` — package `docslite-cli`, binary `docslite`. clap
   derive; maps subcommands onto `Db` calls.
-- `crates/docslite-wasm` — package `docslite-wasm`, pnpm `@docslite/wasm`.
-  wasm-bindgen exports over `Db::memory()`; `make build-wasm` → `pkg/`.
+- `crates/docslite-sdk-wasm` — package `docslite-sdk-wasm`, pnpm
+  `@docslite/sdk`. wasm-bindgen exports over `Db::memory()`; `make build-wasm` →
+  `pkg/`.
 
 ## Build & check
 

@@ -7,11 +7,11 @@ order: 10
 
 A Cargo workspace with three crates:
 
-| Crate           | Package          | Purpose                                                     |
-| --------------- | ---------------- | ----------------------------------------------------------- |
-| `docslite-core` | `docslite-core`  | the engine — lib name `docslite`                            |
-| `docslite-cli`  | `docslite-cli`   | the `docslite` binary (clap) + `studio` web UI              |
-| `docslite-wasm` | `@docslite/wasm` | wasm-bindgen SDK for browser/Node (see [WASM SDK](wasm.md)) |
+| Crate               | Package         | Purpose                                                     |
+| ------------------- | --------------- | ----------------------------------------------------------- |
+| `docslite-core`     | `docslite-core` | the engine — lib name `docslite`                            |
+| `docslite-cli`      | `docslite-cli`  | the `docslite` binary (clap) + `studio` web UI              |
+| `docslite-sdk-wasm` | `@docslite/sdk` | wasm-bindgen SDK for browser/Node (see [WASM SDK](wasm.md)) |
 
 `packages/landing` is the Next.js static site you are reading.
 
@@ -32,7 +32,7 @@ using `"<collection>\u{1}<idx:012>"` keys so a collection can be deleted with a
 single range operation. JSON paths keep the original temp+rename writer.
 `compact()` forces a full rewrite in the target format.
 
-The `fs` cargo feature gates redb + fs4 + `std::fs` — `docslite-wasm` builds
+The `fs` cargo feature gates redb + fs4 + `std::fs` — `docslite-sdk-wasm` builds
 with `default-features = false` and only gets `Db::memory()`.
 
 ## CLI
@@ -48,7 +48,7 @@ no framework.
 cargo fmt --all -- --check
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
-make build-wasm   # in crates/docslite-wasm, regenerates pkg/
+make build-wasm   # in crates/docslite-sdk-wasm, regenerates pkg/
 ```
 
 Unit tests live in `docslite-core/src/lib.rs` (`#[cfg(test)]`); the wasm crate

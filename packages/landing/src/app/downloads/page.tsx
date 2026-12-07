@@ -5,6 +5,7 @@ import {
   PiAppleLogo,
   PiCommand,
   PiFileJs,
+  PiFilePy,
   PiLinuxLogo,
   PiTerminal,
   PiWindowsLogo,
@@ -75,11 +76,25 @@ const WASM: DownloadCell[] = [
   {
     name: 'Browser / Node',
     icon: PiFileJs,
-    desc: 'wasm-bindgen bundle (@docslite/wasm) — unzip and serve statically, or init() from a URL.',
+    desc: 'wasm-bindgen bundle (@docslite/sdk) — unzip and serve statically, or init() from a URL.',
     assets: [
       {
-        label: 'docslite-wasm-latest.zip',
-        href: `${RELEASES}/docslite-wasm-latest.zip`,
+        label: 'docslite-sdk-wasm-latest.zip',
+        href: `${RELEASES}/docslite-sdk-wasm-latest.zip`,
+      },
+    ],
+  },
+];
+
+const PYTHON: DownloadCell[] = [
+  {
+    name: 'Python SDK',
+    icon: PiFilePy,
+    desc: 'Source distribution (sdist) — pip builds it with your local Rust toolchain. Python 3.11+.',
+    assets: [
+      {
+        label: 'docslite-sdk-py-latest.tar.gz',
+        href: `${RELEASES}/docslite-sdk-py-latest.tar.gz`,
       },
     ],
   },
@@ -93,6 +108,7 @@ const Downloads: FC = () => (
     sections={[
       { icon: PiTerminal, title: 'CLI', cells: CLI, dropdown: true },
       { icon: PiFileJs, title: 'WASM', cells: WASM, dropdown: true },
+      { icon: PiFilePy, title: 'Python', cells: PYTHON, dropdown: true },
     ]}
     panels={[
       {

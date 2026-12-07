@@ -1,5 +1,5 @@
 ---
-title: 'Build a todo app with docslite'
+title: 'Build a todo app in React with docslite'
 description:
   'A todo-list app in the browser with zero backend: docslite compiled to WASM
   gives you Mongo-ish queries and updates entirely client-side.'
@@ -16,7 +16,7 @@ That works until you want real queries — "all open todos due this week, sorted
 by priority" is a filter language, not a `JSON.parse` away.
 
 [docslite](https://github.com/hieudoanm/docslite) ships a WASM build
-(`@docslite/wasm`) that runs the same engine as the CLI inside the browser. This
+(`@docslite/sdk`) that runs the same engine as the CLI inside the browser. This
 tutorial builds a small todo list on it: insert, query, update, delete — no
 server, no database file, ~80 lines of app code.
 
@@ -31,7 +31,7 @@ In your project (or a fresh folder with your usual bundler), add a
   "private": true,
   "type": "module",
   "dependencies": {
-    "@docslite/wasm": "https://github.com/hieudoanm/docslite/releases/latest/download/docslite-wasm-latest.tgz",
+    "@docslite/sdk": "https://github.com/hieudoanm/docslite/releases/latest/download/docslite-sdk-wasm-latest.tar.gz",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
@@ -47,15 +47,15 @@ then install:
 npm install
 ```
 
-`@docslite/wasm` is not on the npm registry yet — install the release tarball by
+`@docslite/sdk` is not on the npm registry yet — install the release tarball by
 URL instead of the versioned spec:
 
 ```bash
-pnpm add https://github.com/hieudoanm/docslite/releases/latest/download/docslite-wasm-latest.tgz
+pnpm add https://github.com/hieudoanm/docslite/releases/latest/download/docslite-sdk-wasm-latest.tar.gz
 # or: npm install <same-url>
 ```
 
-(replace the `"@docslite/wasm": "0.0.1"` line in `package.json` accordingly, or
+(replace the `"@docslite/sdk": "0.0.1"` line in `package.json` accordingly, or
 just run the command above — it adds the dependency for you).
 
 The app is four files:
@@ -110,7 +110,7 @@ import init, {
   remove,
   export_db,
   import_db,
-} from '@docslite/wasm';
+} from '@docslite/sdk';
 
 export interface Todo {
   _id?: string;
@@ -263,7 +263,7 @@ export default App;
 
 Run it with whatever your project already uses (`npm run dev`, `vite`,
 `webpack serve`, …) — the only requirement is that the bundler can load the
-`.wasm` file `@docslite/wasm` ships.
+`.wasm` file `@docslite/sdk` ships.
 
 That is the whole app: a form, a list, and docslite doing the storage and
 querying. `todos({ done: false })` is a real Mongo-style filter; add

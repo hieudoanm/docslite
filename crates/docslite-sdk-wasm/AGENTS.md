@@ -1,7 +1,7 @@
-# AGENTS.md — crates/docslite-wasm (`@docslite/wasm`)
+# AGENTS.md — crates/docslite-sdk-wasm (`@docslite/sdk`)
 
 `wasm-bindgen` exports of `docslite-core` for browser/Node use
-(`wasm32-unknown-unknown`). Also a pnpm workspace package (`@docslite/wasm`)
+(`wasm32-unknown-unknown`). Also a pnpm workspace package (`@docslite/sdk`)
 whose generated `pkg/` is gitignored and built via `make build-wasm`.
 
 `wasm32-unknown-unknown` has no filesystem and `redb`/`fs4` don't compile for
@@ -16,8 +16,8 @@ data.
 
 ```bash
 make build-wasm    # cargo build + wasm-bindgen -> pkg/ (gitignored)
-pnpm --filter @docslite/wasm run build:wasm
-cargo check -p docslite-wasm --target wasm32-unknown-unknown
+pnpm --filter @docslite/sdk run build:wasm
+cargo check -p docslite-sdk-wasm --target wasm32-unknown-unknown
 ```
 
 ## Conventions
@@ -29,5 +29,5 @@ cargo check -p docslite-wasm --target wasm32-unknown-unknown
 
 ## Validation
 
-`cargo check -p docslite-wasm --target wasm32-unknown-unknown` plus
+`cargo check -p docslite-sdk-wasm --target wasm32-unknown-unknown` plus
 `cargo clippy --all-targets -- -D warnings` on the host target.

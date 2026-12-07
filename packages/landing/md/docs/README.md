@@ -45,4 +45,4 @@ See [Getting started](guide/getting-started.md) for the full walkthrough.
 
 - **[Architecture](project/architecture.md)** — the Cargo workspace, the redb
   backend, the `fs` feature, and how to develop `docslite` itself.
-- **[WASM SDK](project/wasm.md)** — `@docslite/wasm` for browser and Node.
+- **[WASM SDK](project/wasm.md)** — `@docslite/sdk` for browser and Node.

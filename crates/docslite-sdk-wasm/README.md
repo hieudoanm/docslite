@@ -1,4 +1,4 @@
-# docslite-wasm (`@docslite/wasm`)
+# docslite-sdk-wasm (`@docslite/sdk`)
 
 wasm-bindgen bindings of `docslite-core` for the browser and Node.js
 (`wasm32-unknown-unknown`). See [`AGENTS.md`](AGENTS.md).
@@ -20,7 +20,7 @@ JSON export instead (`docslite --db words.docslite export`).
 ```bash
 make build-wasm   # cargo build --release --target wasm32-unknown-unknown
                   # + wasm-bindgen --target web -> pkg/ (gitignored)
-pnpm --filter @docslite/wasm run build:wasm
+pnpm --filter @docslite/sdk run build:wasm
 ```
 
 Requires the `wasm32-unknown-unknown` target and `wasm-bindgen-cli` (installed
@@ -30,23 +30,27 @@ by the Makefile).
 
 Releases attach two artifacts:
 
-- **`docslite-wasm-latest.tgz`** — install straight from the release URL:
+- **`docslite-sdk-wasm-latest.tar.gz`** — install straight from the release URL:
 
   ```bash
-  pnpm add https://github.com/hieudoanm/docslite/releases/latest/download/docslite-wasm-latest.tgz
+  pnpm add https://github.com/hieudoanm/docslite/releases/latest/download/docslite-sdk-wasm-latest.tar.gz
   # or: npm install <same-url>
   ```
 
-- **`docslite-wasm-latest.zip`** — the whole `pkg/` bundle (`docslite_wasm.js`,
-  `docslite_wasm_bg.wasm`, `docslite_wasm.d.ts`) for use without a package
-  manager. Unzip it and either:
+- **`docslite-sdk-wasm-latest.zip`** — the whole `pkg/` bundle
+  (`docslite_wasm.js`, `docslite_wasm_bg.wasm`, `docslite_wasm.d.ts`) for use
+  without a package manager. Unzip it and either:
 
 - **serve it statically** — the glue fetches the `.wasm` relative to itself, so
   `init()` with no arguments just works:
 
   ```html
   <script type="module">
-    import init, { open, insert, find } from "/docslite-wasm/docslite_wasm.js";
+    import init, {
+      open,
+      insert,
+      find,
+    } from "/docslite-sdk-wasm/docslite_wasm.js";
     await init();
     open("");
     insert("users", JSON.stringify({ name: "ada" }));
@@ -89,7 +93,7 @@ import init, {
   collections,
   export_db,
   import_db,
-} from "@docslite/wasm";
+} from "@docslite/sdk";
 
 await init(); // or initSync() in Node
 

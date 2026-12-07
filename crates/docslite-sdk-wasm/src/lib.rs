@@ -1,4 +1,4 @@
-//! `docslite-wasm` — docslite for the browser/Node via `wasm-bindgen`.
+//! `docslite-sdk-wasm` — docslite for the browser/Node via `wasm-bindgen`.
 //!
 //! `wasm32-unknown-unknown` has no filesystem, so the SDK keeps one
 //! in-memory `Db` (`Db::memory()`): `open(seed_json)` creates it (optionally

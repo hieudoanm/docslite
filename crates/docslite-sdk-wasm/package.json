@@ -1,5 +1,5 @@
 {
-  "name": "@docslite/wasm",
+  "name": "@docslite/sdk",
   "version": "0.0.1",
   "description": "docslite - WebAssembly bindings for docslite-core",
   "types": "./pkg/docslite_wasm.d.ts",

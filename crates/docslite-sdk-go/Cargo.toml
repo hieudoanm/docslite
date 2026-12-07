@@ -1,0 +1,14 @@
+[package]
+name = "docslite-sdk-go"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "C ABI for docslite-core, consumed by the Go SDK via cgo"
+
+[lib]
+name = "docslite_sdk_go"
+crate-type = ["rlib", "staticlib"]
+
+[dependencies]
+docslite-core = { path = "../docslite-core" }
+serde_json = "=1.0.157"

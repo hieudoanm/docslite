@@ -125,20 +125,99 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
       - name: Build wasm package
-        run: make -C crates/docslite-wasm build-wasm
+        run: make -C crates/docslite-sdk-wasm build-wasm
       - name: Pack tarball + zip bundle
         run: |
           mkdir -p dist
-          pnpm --dir crates/docslite-wasm pack --pack-destination "$GITHUB_WORKSPACE/dist"
-          # keep only the stable alias so `releases/latest/download/docslite-wasm-latest.tgz` always works
-          mv "$GITHUB_WORKSPACE"/dist/docslite-wasm-*.tgz "$GITHUB_WORKSPACE/dist/docslite-wasm-latest.tgz"
-          cd crates/docslite-wasm/pkg
-          zip -r "$GITHUB_WORKSPACE/dist/docslite-wasm-latest.zip" .
+          pnpm --dir crates/docslite-sdk-wasm pack --pack-destination "$GITHUB_WORKSPACE/dist"
+          # keep only the stable alias so `releases/latest/download/docslite-sdk-wasm-latest.tar.gz` always works
+          mv "$GITHUB_WORKSPACE"/dist/docslite-sdk-*.tgz "$GITHUB_WORKSPACE/dist/docslite-sdk-wasm-latest.tar.gz"
+          cd crates/docslite-sdk-wasm/pkg
+          zip -r "$GITHUB_WORKSPACE/dist/docslite-sdk-wasm-latest.zip" .
       - name: Upload artifact
         uses: actions/upload-artifact@v7.0.2
         with:
           # matches the release job's `cli-docslite-*` download pattern
           name: cli-docslite-wasm
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 7
+
+  py-build:
+    name: Python - Build
+    # The Python SDK ships as an sdist on the release; `pip install` builds it
+    # from source, so only packaging (no wheel matrix) is needed here.
+    if: github.event_name != 'pull_request'
+    needs: cli-quality
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2.9.3
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v10.4.2
+      - name: Build sdist
+        run: |
+          mkdir -p dist
+          uvx maturin sdist --manifest-path crates/docslite-sdk-py/Cargo.toml
+          # keep only the stable alias so `releases/latest/download/docslite-sdk-py-latest.tar.gz` always works
+          mv target/wheels/docslite*.tar.gz dist/docslite-sdk-py-latest.tar.gz
+      - name: Upload artifact
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          # matches the release job's `cli-docslite-*` download pattern
+          name: cli-docslite-py
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 7
+
+  go-build:
+    name: Go - Build (${{ matrix.target }})
+    # Staticlibs for the cgo SDK ship on the release; PRs are covered by
+    # `cli-quality`.
+    if: github.event_name != 'pull_request'
+    needs: cli-quality
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            target: aarch64-apple-darwin
+          - os: macos-15-intel
+            target: x86_64-apple-darwin
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+          - os: ubuntu-latest
+            target: aarch64-unknown-linux-gnu
+          - os: windows-latest
+            target: x86_64-pc-windows-gnu
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2.9.3
+      - name: Build staticlib
+        run:
+          cargo build --release --target ${{ matrix.target }} -p docslite-sdk-go
+      - name: Strip LLVM sections (cgo rejects them)
+        run: |
+          rustup component add llvm-tools
+          ./crates/docslite-sdk-go/strip-bitcode.sh \
+            "target/${{ matrix.target }}/release/libdocslite_sdk_go.a" \
+            "dist/libdocslite_sdk_go-${{ matrix.target }}.a"
+      - name: Upload artifact
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          # matches the release job's `cli-docslite-*` download pattern
+          name: cli-docslite-go-${{ matrix.target }}
           path: dist/*
           if-no-files-found: error
           retention-days: 7
@@ -149,6 +228,14 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+      - name: Add wasm target
+        run: rustup target add wasm32-unknown-unknown
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2.9.3
+      - name: Build wasm package (@docslite/sdk workspace dep)
+        run: make -C crates/docslite-sdk-wasm build-wasm
 
       - name: Set up pnpm
         uses: pnpm/action-setup@v6.1.1
@@ -199,7 +286,7 @@ jobs:
   release:
     name: Release
     if: github.ref == 'refs/heads/master'
-    needs: [cli-build, wasm-build]
+    needs: [cli-build, wasm-build, py-build, go-build]
     runs-on: ubuntu-latest
     permissions:
       contents: write

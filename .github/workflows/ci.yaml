@@ -216,6 +216,10 @@ jobs:
         run:
           cargo build --release --target ${{ matrix.target }} -p docslite-sdk-go
       - name: Stage artifact
+        # needs bash: the default shell is PowerShell on windows-latest, which
+        # does not understand `\` line continuations (the copy then no-ops and
+        # the upload finds an empty dist/).
+        shell: bash
         run: |
           mkdir -p dist
           cp "target/${{ matrix.target }}/release/libdocslite_sdk_go.a" \

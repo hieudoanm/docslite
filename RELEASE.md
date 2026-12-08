@@ -6,12 +6,14 @@ no runtime dependencies.
 
 ### CLI binaries
 
-| Platform            | Asset                                     |
-| ------------------- | ----------------------------------------- |
-| Linux x86_64        | `cli-docslite-x86_64-unknown-linux-gnu`   |
-| macOS Apple Silicon | `cli-docslite-aarch64-apple-darwin`       |
-| macOS Intel         | `cli-docslite-x86_64-apple-darwin`        |
-| Windows x86_64      | `cli-docslite-x86_64-pc-windows-msvc.exe` |
+| Platform            | Asset                                      |
+| ------------------- | ------------------------------------------ |
+| Linux x86_64        | `cli-docslite-x86_64-unknown-linux-gnu`    |
+| Linux ARM64         | `cli-docslite-aarch64-unknown-linux-gnu`   |
+| macOS Apple Silicon | `cli-docslite-aarch64-apple-darwin`        |
+| macOS Intel         | `cli-docslite-x86_64-apple-darwin`         |
+| Windows x86_64      | `cli-docslite-x86_64-pc-windows-msvc.exe`  |
+| Windows ARM64       | `cli-docslite-aarch64-pc-windows-msvc.exe` |
 
 ```sh
 chmod +x cli-docslite-* && ./cli-docslite-aarch64-apple-darwin --help

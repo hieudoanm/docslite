@@ -1,0 +1,68 @@
+name: Install docslite CLI
+description: >-
+  Download the docslite CLI binary from GitHub releases for the current platform
+  and put it on PATH.
+inputs:
+  version:
+    description: >-
+      Release to install: "latest" (default) or a release tag/name.
+    required: false
+    default: latest
+runs:
+  using: composite
+  steps:
+    - name: Install docslite
+      shell: bash
+      env:
+        DOCSLITE_VERSION: ${{ inputs.version }}
+      run: |
+        set -euo pipefail
+
+        os="$(uname -s | tr '[:upper:]' '[:lower:]')"
+        arch="$(uname -m | tr '[:upper:]' '[:lower:]')"
+        case "$arch" in
+          x86_64 | amd64) arch="x86_64" ;;
+          aarch64 | arm64) arch="aarch64" ;;
+        esac
+
+        ext=""
+        case "$os" in
+          linux)
+            # Only an x86_64 Linux CLI asset is published.
+            [ "$arch" = "x86_64" ] || {
+              echo "docslite: no $arch Linux CLI asset; only x86_64-unknown-linux-gnu is released" >&2
+              exit 1
+            }
+            target="x86_64-unknown-linux-gnu"
+            ;;
+          darwin)
+            if [ "$arch" = "aarch64" ]; then
+              target="aarch64-apple-darwin"
+            else
+              target="x86_64-apple-darwin"
+            fi
+            ;;
+          mingw* | msys* | cygwin*)
+            target="x86_64-pc-windows-msvc"
+            ext=".exe"
+            ;;
+          *)
+            echo "docslite: unsupported OS '$os'" >&2
+            exit 1
+            ;;
+        esac
+
+        if [ "$DOCSLITE_VERSION" = "latest" ]; then
+          base="https://github.com/hieudoanm/docslite/releases/latest/download"
+        else
+          base="https://github.com/hieudoanm/docslite/releases/download/${DOCSLITE_VERSION}"
+        fi
+        asset="cli-docslite-${target}${ext}"
+        url="${base}/${asset}"
+
+        bindir="$RUNNER_TEMP/docslite"
+        mkdir -p "$bindir"
+        curl -fsSL --retry 3 -o "$bindir/docslite${ext}" "$url"
+        chmod +x "$bindir/docslite${ext}"
+        "$bindir/docslite${ext}" --version
+        echo "$bindir" >> "$GITHUB_PATH"

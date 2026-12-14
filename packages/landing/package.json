@@ -12,7 +12,8 @@
     "dev": "next dev",
     "prebuild": "rimraf .next out",
     "build": "next build",
-    "predev": "kill-port 3000"
+    "predev": "kill-port 3000",
+    "e2e:screenshots": "node e2e/screenshots.mjs"
   },
   "dependencies": {
     "@docslite/sdk": "workspace:*",
@@ -37,6 +38,7 @@
     "eslint-config-next": "16.5.1",
     "jsdom": "31.3.0",
     "kill-port": "2.0.1",
+    "playwright": "1.66.0",
     "prettier": "3.10.3",
     "prettier-plugin-tailwindcss": "0.8.1",
     "rimraf": "6.1.5",

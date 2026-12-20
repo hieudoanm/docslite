@@ -26,7 +26,7 @@ Create `pyproject.toml`:
 ```toml
 [project]
 name = "todoapp"
-version = "0.1.0"
+version = "0.0.1"
 requires-python = ">=3.11"
 dependencies = [
     "docslite @ https://github.com/hieudoanm/docslite/releases/latest/download/docslite-sdk-py-latest.tar.gz",

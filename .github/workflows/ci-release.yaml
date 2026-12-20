@@ -1,0 +1,80 @@
+name: CI / Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag
+        required: false
+        default: latest
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ci-release-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+      - name: Download platform artifacts (ci.yaml)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          sha="${{ github.sha }}"
+          run_id=""
+          for i in $(seq 1 60); do
+            run_id=$(gh api "repos/${{ github.repository }}/actions/workflows/ci.yaml/runs?head_sha=${sha}&per_page=20" \
+              --jq '[.workflow_runs[] | select(.status == "completed" and .conclusion == "success")][0].id // empty' || true)
+            [ -n "$run_id" ] && break
+            sleep 30
+          done
+          if [ -z "$run_id" ]; then
+            echo "No successful ci run for ${sha}" >&2
+            exit 1
+          fi
+          gh api "repos/${{ github.repository }}/actions/runs/${run_id}/artifacts?per_page=100" \
+            --jq '.artifacts[].name' | while read -r name; do
+              case "$name" in cli-docslite-wasm|cli-docslite-py|cli-docslite-go-*) gh run download "${run_id}" --name "$name" --dir dist ;; esac
+            done
+      - name: Download CLI artifacts (ci-cli)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          sha="${{ github.sha }}"
+          run_id=""
+          for i in $(seq 1 60); do
+            run_id=$(gh api "repos/${{ github.repository }}/actions/workflows/ci-cli.yaml/runs?head_sha=${sha}&per_page=20" \
+              --jq '[.workflow_runs[] | select(.status == "completed" and .conclusion == "success")][0].id // empty' || true)
+            [ -n "$run_id" ] && break
+            sleep 30
+          done
+          if [ -z "$run_id" ]; then
+            echo "No successful ci-cli run for ${sha}" >&2
+            exit 1
+          fi
+          gh api "repos/${{ github.repository }}/actions/runs/${run_id}/artifacts?per_page=100" \
+            --jq '.artifacts[].name' | while read -r name; do
+              case "$name" in cli-docslite-*) gh run download "${run_id}" --name "$name" --dir dist ;; esac
+            done
+      - name: Delete existing latest release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete ${{ inputs.tag }} --yes --cleanup-tag 2>/dev/null || true
+          git push origin :refs/tags/${{ inputs.tag }} || true
+      - name: Publish "latest" release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create ${{ inputs.tag }} dist/* \
+            --title "docslite (${{ inputs.tag }})" \
+            --notes-file RELEASE.md \
+            --latest

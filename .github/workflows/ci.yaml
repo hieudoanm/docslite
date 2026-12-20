@@ -62,7 +62,6 @@ jobs:
           path: dist/*
           if-no-files-found: error
           retention-days: 7
-
   py-build:
     name: Python - Build
     # The Python SDK ships as an sdist on the release; `pip install` builds it
@@ -92,7 +91,6 @@ jobs:
           path: dist/*
           if-no-files-found: error
           retention-days: 7
-
   go-build:
     name: Go - Build (${{ matrix.target }})
     # Staticlibs for the cgo SDK ship on the release; PRs are covered by
@@ -150,54 +148,3 @@ jobs:
           path: dist/*
           if-no-files-found: error
           retention-days: 7
-
-  release:
-    name: Release
-    if: github.ref == 'refs/heads/master'
-    needs: [wasm-build, py-build, go-build]
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7.0.1
-      - name: Download artifacts
-        uses: actions/download-artifact@v8.0.2
-        with:
-          path: dist
-          pattern: cli-docslite-*
-          merge-multiple: true
-      - name: Download CLI artifacts (ci-cli)
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          sha="${{ github.sha }}"
-          run_id=""
-          for i in $(seq 1 60); do
-            run_id=$(gh api "repos/${{ github.repository }}/actions/workflows/ci-cli.yaml/runs?head_sha=${sha}&per_page=20" \
-              --jq '[.workflow_runs[] | select(.status == "completed" and .conclusion == "success")][0].id // empty' || true)
-            [ -n "$run_id" ] && break
-            sleep 30
-          done
-          if [ -z "$run_id" ]; then
-            echo "No successful ci-cli run for ${sha}" >&2
-            exit 1
-          fi
-          gh api "repos/${{ github.repository }}/actions/runs/${run_id}/artifacts?per_page=100" \
-            --jq '.artifacts[].name' | while read -r name; do
-              case "$name" in cli-docslite-*) gh run download "${run_id}" --name "$name" --dir dist ;; esac
-            done
-      - name: Delete existing latest release
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          gh release delete latest --yes --cleanup-tag 2>/dev/null || true
-          git push origin :refs/tags/latest || true
-      - name: Publish "latest" release
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          gh release create latest dist/* \
-            --title "docslite (latest)" \
-            --notes-file RELEASE.md \
-            --latest

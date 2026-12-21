@@ -1,0 +1,64 @@
+name: CI / SDK - WASM
+
+'on':
+  push:
+    branches:
+      - master
+  pull_request:
+    branches:
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  wasm-build:
+    name: WASM - Build
+    # The wasm package ships as a zip on the release; PRs are covered by
+    # `cli-quality`.
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+      - name: Add wasm target
+        run: rustup target add wasm32-unknown-unknown
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2.9.3
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6.1.1
+        with:
+          version: 12.30.1
+      - name: Set up Node.js
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Build wasm package
+        run: make -C crates/docslite-sdk-wasm build-wasm
+      - name: Pack tarball + zip bundle
+        run: |
+          mkdir -p dist
+          pnpm --dir crates/docslite-sdk-wasm pack --pack-destination "$GITHUB_WORKSPACE/dist"
+          # keep only the stable alias so `releases/latest/download/docslite-sdk-wasm-latest.tar.gz` always works
+          mv "$GITHUB_WORKSPACE"/dist/docslite-sdk-*.tgz "$GITHUB_WORKSPACE/dist/docslite-sdk-wasm-latest.tar.gz"
+          cd crates/docslite-sdk-wasm/pkg
+          zip -r "$GITHUB_WORKSPACE/dist/docslite-sdk-wasm-latest.zip" .
+      - name: Upload artifact
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          # matches the release job's `cli-docslite-*` download pattern
+          name: cli-docslite-wasm
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 7

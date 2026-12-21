@@ -67,8 +67,9 @@ Cargo workspace (`resolver = "2"`, `workspace.package` MIT):
 
 ## CI
 
-Jobs: `cli-quality` (fmt+clippy+test on ubuntu), `cli-audit` (cargo-audit),
-`cli-build` (release matrix macos arm64/x86_64, ubuntu, windows;
-`cli-docslite-<target>` artifacts), `landing-build`/`landing-deploy` (GitHub
-Pages from `packages/landing`, base path `/docslite/`), `release` (pushes to
-`master` recreate the `latest` GitHub release from RELEASE.md).
+Workflows: `ci-cli.yaml` (fmt+clippy+test+audit on ubuntu; release matrix macos
+arm64/x86_64, ubuntu, windows; `cli-docslite-<target>` artifacts),
+`ci-sdk-{wasm,python,go}.yaml` (SDK packages → `cli-docslite-{wasm,py,go-*}`
+artifacts), `ci-landing.yaml` (GitHub Pages from `packages/landing`, base path
+`/docslite/`), `ci-release.yaml` (dispatch recreates the `latest` GitHub release
+from RELEASE.md).

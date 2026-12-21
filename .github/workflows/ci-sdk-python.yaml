@@ -1,0 +1,48 @@
+name: CI / SDK - Python
+
+'on':
+  push:
+    branches:
+      - master
+  pull_request:
+    branches:
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  py-build:
+    name: Python - Build
+    # The Python SDK ships as an sdist on the release; `pip install` builds it
+    # from source, so only packaging (no wheel matrix) is needed here.
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2.9.3
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v10.4.2
+      - name: Build sdist
+        run: |
+          mkdir -p dist
+          uvx maturin sdist --manifest-path crates/docslite-sdk-py/Cargo.toml
+          # keep only the stable alias so `releases/latest/download/docslite-sdk-py-latest.tar.gz` always works
+          mv target/wheels/docslite*.tar.gz dist/docslite-sdk-py-latest.tar.gz
+      - name: Upload artifact
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          # matches the release job's `cli-docslite-*` download pattern
+          name: cli-docslite-py
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 7

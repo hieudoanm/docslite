@@ -1,6 +1,6 @@
 # docslite
 
-[![CI](https://github.com/hieudoanm/docslite/actions/workflows/ci.yaml/badge.svg?branch=master)](https://github.com/hieudoanm/docslite/actions/workflows/ci.yaml?branch=master)
+[![CI](https://github.com/hieudoanm/docslite/actions/workflows/ci-cli.yaml/badge.svg?branch=master)](https://github.com/hieudoanm/docslite/actions/workflows/ci-cli.yaml?branch=master)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 Topics: `database`, `embedded-database`, `document-store`, `mongodb`, `rust`,

@@ -1,0 +1,103 @@
+name: CI / Desktop
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches: ['master']
+    paths:
+      - 'packages/apps/desktop/rune/**'
+      - 'crates/docslite-core/**'
+      - 'assets/**'
+      - '.github/workflows/ci-desktop.yaml'
+  pull_request:
+    paths:
+      - 'packages/apps/desktop/rune/**'
+      - 'crates/docslite-core/**'
+      - 'assets/**'
+      - '.github/workflows/ci-desktop.yaml'
+  workflow_dispatch:
+
+concurrency:
+  group:
+    ci-desktop-${{ github.workflow }}-${{ github.event.pull_request.number ||
+    github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: packages/apps/desktop/rune
+
+jobs:
+  app-quality:
+    name: App - Quality
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+
+      - name: Cache cargo
+        uses: actions/cache@v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            packages/apps/desktop/rune/target
+          key:
+            ${{ runner.os }}-docslite-compass-${{
+            hashFiles('packages/apps/desktop/rune/Cargo.lock') }}
+
+      - name: Format check
+        run: cargo fmt -- --check
+
+      - name: Clippy
+        run: cargo clippy --all-targets -- -D warnings
+
+      - name: Test
+        run: cargo test
+
+  app-build:
+    name: App - Build (macOS .app)
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install rsvg-convert
+        run: brew install librsvg
+
+      - name: Cache cargo
+        uses: actions/cache@v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            packages/apps/desktop/rune/target
+          key:
+            ${{ runner.os }}-docslite-compass-${{
+            hashFiles('packages/apps/desktop/rune/Cargo.lock') }}
+
+      - name: Package docslite Compass.app
+        run: ./scripts/package-app.sh
+
+      - name: Zip bundle
+        run:
+          ditto -c -k --keepParent "target/dist/docslite Compass.app"
+          docslite-compass-macos-arm64.zip
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: docslite-compass-macos-arm64
+          path: docslite-compass-macos-arm64.zip

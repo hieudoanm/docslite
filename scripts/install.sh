@@ -1,8 +1,49 @@
 #!/usr/bin/env bash
+# Install docslite via curl.
+#
+#   curl -fsSL https://raw.githubusercontent.com/hieudoanm/docslite/master/scripts/install.sh | sh
+#
+# Options (environment variables):
+#   DOCSLITE_MODE   install-local.sh mode (default: cli; also desktop)
+#   DOCSLITE_REF    git ref for source installs (default: master)
+#   INSTALL_DIR     CLI binary directory (default: ~/.local/bin)
+#
+# Non-cli modes need the full source tree, so they download the GitHub
+# archive at DOCSLITE_REF and build locally (requires a Rust toolchain).
 set -euo pipefail
 
 REPO="hieudoanm/docslite"
 INSTALL_DIR="${INSTALL_DIR:-$HOME/.local/bin}"
+MODE="${DOCSLITE_MODE:-cli}"
+REF="${DOCSLITE_REF:-master}"
+
+# --- Non-CLI modes: fetch source and delegate to install-local.sh ------------
+if [ "$MODE" != "cli" ]; then
+  command -v curl >/dev/null 2>&1 || { echo "curl not found" >&2; exit 1; }
+  command -v tar >/dev/null 2>&1 || { echo "tar not found" >&2; exit 1; }
+
+  TMP="$(mktemp -d)"
+  trap 'rm -rf "$TMP"' EXIT
+
+  BASE="https://github.com/${REPO}"
+  ARCHIVE="$BASE/archive/refs/heads/$REF.tar.gz"
+  # Tags live under refs/tags, not refs/heads — probe both.
+  if ! curl -fsSL -o /dev/null "$ARCHIVE" 2>/dev/null; then
+    ARCHIVE="$BASE/archive/refs/tags/$REF.tar.gz"
+  fi
+
+  echo "Installing docslite ($MODE) from $REPO @ $REF..."
+  curl -fsSL "$ARCHIVE" -o "$TMP/src.tar.gz" || {
+    echo "download failed: $ARCHIVE" >&2
+    exit 1
+  }
+  tar -xzf "$TMP/src.tar.gz" -C "$TMP"
+  SRC="$(find "$TMP" -mindepth 1 -maxdepth 1 -type d | head -1)"
+  [ -n "$SRC" ] || { echo "could not unpack archive" >&2; exit 1; }
+
+  bash "$SRC/scripts/install-local.sh" "--$MODE"
+  exit 0
+fi
 
 echo "Installing docslite..."
 

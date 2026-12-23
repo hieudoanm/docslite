@@ -9,7 +9,7 @@ license = "MIT"
 # git revision and the app carries its own Cargo.lock).
 [dependencies]
 rune = { git = "https://github.com/anomalyco/rune", rev = "be1ddc976a440563649e9b78f1044d9f7699f799" }
-rune-kit = { git = "https://github.com/anomalyco/rune", rev = "be1ddc976a440563649e9b78f1044d9f7699f799", default-features = false, features = ["syntax", "code-editor", "table", "shell-layout"] }
+rune-kit = { git = "https://github.com/anomalyco/rune", rev = "6e57ad774e94b3409cd24ba138678b43e7e9ff5a", default-features = false, features = ["syntax", "code-editor", "table", "shell-layout"] }
 docslite-core = { path = "../../../../crates/docslite-core" }
 serde_json = "=1.0.157"
 rfd = "=0.15.4"

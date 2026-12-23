@@ -88,16 +88,11 @@ jobs:
             ${{ runner.os }}-docslite-compass-${{
             hashFiles('packages/apps/desktop/rune/Cargo.lock') }}
 
-      - name: Package docslite Compass.app
+      - name: Package docslite Compass.app + DMG
         run: ./scripts/package-app.sh
-
-      - name: Zip bundle
-        run:
-          ditto -c -k --keepParent "target/dist/docslite Compass.app"
-          docslite-compass-macos-arm64.zip
 
       - name: Upload artifact
         uses: actions/upload-artifact@v7.0.2
         with:
           name: docslite-compass-macos-arm64
-          path: docslite-compass-macos-arm64.zip
+          path: packages/apps/desktop/rune/target/dist/docslite-compass-macos-*.dmg*

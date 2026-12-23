@@ -75,4 +75,25 @@ printf 'APPL????' > "$APP/Contents/PkgInfo"
 
 codesign --force --sign - "$APP"
 
+# DMG: the app plus an /Applications symlink for drag-install, compressed UDZO.
+case "$(uname -m)" in
+  arm64)  ARCH="arm64" ;;
+  x86_64) ARCH="x86_64" ;;
+  *)      ARCH="$(uname -m)" ;;
+esac
+DMG="$DIST/docslite-compass-macos-$ARCH.dmg"
+STAGING="$DIST/dmg-staging-$ARCH"
+rm -rf "$DMG" "$DMG.sha256" "$STAGING"
+mkdir -p "$STAGING"
+cp -R "$APP" "$STAGING/docslite Compass.app"
+ln -sf /Applications "$STAGING/Applications"
+hdiutil create \
+  -volname "docslite Compass" \
+  -srcfolder "$STAGING" \
+  -ov -format UDZO \
+  "$DMG"
+rm -rf "$STAGING"
+shasum -a 256 "$DMG" | sed "s|$DIST/||" > "$DMG.sha256"
+
 echo "Wrote $APP"
+echo "Wrote $DMG"

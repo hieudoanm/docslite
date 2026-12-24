@@ -88,7 +88,7 @@ jobs:
             ${{ runner.os }}-docslite-compass-${{
             hashFiles('packages/apps/desktop/rune/Cargo.lock') }}
 
-      - name: Package docslite Compass.app + DMG
+      - name: Package Docslite Desktop.app + DMG
         run: ./scripts/package-app.sh
 
       - name: Upload artifact

@@ -1,4 +1,4 @@
-# AGENTS.md — docslite Compass
+# AGENTS.md — Docslite Desktop
 
 Native document-database browser for `docslite` files — the Rune/rune-kit
 counterpart to `docslite studio` (the web UI). MongoDB-Compass-style layout:
@@ -19,6 +19,10 @@ collections sidebar, filterable document table, JSON document editor.
   `scripts/screenshot.py` for deterministic captures)
 - `tests/` — `model.rs` (pure) + `state.rs` (real `Db` on tempfiles)
 - `screenshots/` — captured app states (`scripts/screenshot.py`)
+- `e2e/` — end-to-end capture: `e2e/capture.py` launches the app through its
+  deep-link scenarios per theme (`RUNE_THEME=light|dark`, see `ThemeMode` in
+  `state.rs`), asserts the window appears, and writes numbered screenshots under
+  `e2e/screenshots/{light,dark}/`
 
 ## Conventions
 
@@ -48,6 +52,8 @@ cargo clippy --all-targets -- -D warnings
 cargo fmt -- --check
 cargo run -- path/to/file.docslite   # or .json
 ./scripts/package-app.sh             # stage .app with dock icon
+uv run --with pyobjc-framework-Quartz python3 e2e/capture.py
+                                      # e2e: window assert + screenshots/videos
 ./scripts/install-local.sh           # package + install to /Applications + launch
 uv run --with pyobjc-framework-Quartz python3 scripts/screenshot.py OUT.png \
     [--db PATH] [--collection NAME] [--filter JSON]
@@ -59,4 +65,4 @@ uv run --with pyobjc-framework-Quartz python3 scripts/screenshot.py OUT.png \
 
 `cargo test` (18 tests), `cargo clippy --all-targets -- -D warnings` and
 `cargo fmt -- --check` all clean; `scripts/install-local.sh` produces and
-launches `docslite Compass.app`.
+launches `Docslite Desktop.app`.

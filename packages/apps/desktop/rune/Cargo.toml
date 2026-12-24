@@ -2,7 +2,7 @@
 name = "docslite-compass"
 version = "0.0.1"
 edition = "2021"
-description = "docslite Compass — native document-database browser built with Rune"
+description = "Docslite Desktop — native document-database browser built with Rune"
 license = "MIT"
 
 # Standalone crate: excluded from the root Cargo workspace (Rune is pinned by

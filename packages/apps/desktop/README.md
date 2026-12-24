@@ -5,7 +5,7 @@ self-contained (own docs, scripts and build setup).
 
 | App              | Stack                                                       | What it is                                                                                                                                   |
 | ---------------- | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`rune/`](rune/) | Rust + [Rune](https://github.com/anomalyco/rune) + rune-kit | **docslite Compass** — MongoDB-Compass-style database browser: collections sidebar, query bar, sortable document table, JSON document editor |
+| [`rune/`](rune/) | Rust + [Rune](https://github.com/anomalyco/rune) + rune-kit | **Docslite Desktop** — MongoDB-Compass-style database browser: collections sidebar, query bar, sortable document table, JSON document editor |
 
 ## Conventions
 

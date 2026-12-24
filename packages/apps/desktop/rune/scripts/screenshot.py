@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Capture a docslite Compass window to a PNG screenshot.
+"""Capture a Docslite Desktop window to a PNG screenshot.
 
 Finds the on-screen window owned by the app (by process-name substring),
 launches the app with optional db/collection/filter arguments if it isn't
@@ -36,7 +36,7 @@ from CoreFoundation import CFURLCreateWithFileSystemPath, kCFURLPOSIXPathStyle
 
 APP_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_BINARY = APP_DIR / "target" / "release" / "docslite-compass"
-BUNDLED_BINARY = Path("/Applications/docslite Compass.app/Contents/MacOS/docslite-compass")
+BUNDLED_BINARY = Path("/Applications/Docslite Desktop.app/Contents/MacOS/docslite-compass")
 # Process-name substring used to find the window (matches both the cargo
 # binary `docslite-compass` and the bundled app's executable).
 OWNER_MATCH = "docslite"

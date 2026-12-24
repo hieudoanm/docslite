@@ -2,7 +2,7 @@ use docslite_compass::{state, theme, view};
 use rune::{App, AppSpec, Cx, El};
 
 fn view_fn(s: &state::State, cx: &mut Cx<state::State>) -> El {
-    let kit = theme::linear_kit(cx.system_dark());
+    let kit = theme::linear_kit(s.theme.effective(cx.system_dark()));
     view::view(s, &kit)
 }
 
@@ -14,15 +14,15 @@ fn main() {
     // `docslite-compass <db> [collection] [filter-json]` — open a database,
     // optionally jump to a collection (optionally filtered) with the first
     // document selected.
-    let mut args = std::env::args().skip(1);
+    let mut args = rune::extra_args().iter();
     let path = args.next().map(std::path::PathBuf::from);
-    let collection = args.next();
-    let filter = args.next();
+    let collection = args.next().map(String::as_str);
+    let filter = args.next().map(String::as_str);
     let spec = AppSpec {
         on_key: Some(state::on_key),
         poll: Some(poll),
         min_size: Some((900.0, 500.0)),
-        ..AppSpec::without_init("docslite Compass", (1280.0, 800.0), view_fn)
+        ..AppSpec::without_init("Docslite Desktop", (1280.0, 800.0), view_fn)
     };
     App::new(spec)
         .init(move || {

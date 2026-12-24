@@ -25,7 +25,7 @@ Usage: install-local.sh [--cli|--desktop]
   --cli       Build docslite and install the binary into $INSTALL_DIR
               (default; INSTALL_DIR defaults to ~/.local/bin)
   --desktop   Build the native Rune app and install
-              "docslite Compass.app" into /Applications, then launch it
+              "Docslite Desktop.app" into /Applications, then launch it
 EOF
   exit "${1:-0}"
 }

@@ -1,4 +1,4 @@
-# docslite Compass
+# Docslite Desktop
 
 A native document-database browser for [`docslite`](../../../../README.md)
 files, built with [Rune](https://github.com/anomalyco/rune) + rune-kit — the

@@ -3,13 +3,13 @@
 # icon and LaunchServices identity (a bare `cargo run` binary shows the
 # generic icon). Native architecture only — this is the local-dev packager.
 #
-#   ./scripts/package-app.sh           # stage target/dist/docslite Compass.app
+#   ./scripts/package-app.sh           # stage target/dist/Docslite Desktop.app
 set -euo pipefail
 
 APP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 REPO_ROOT="$(cd "$APP_DIR/../../../.." && pwd)"
 DIST="$APP_DIR/target/dist"
-APP="$DIST/docslite Compass.app"
+APP="$DIST/Docslite Desktop.app"
 ICON_SVG="$REPO_ROOT/assets/branding/svg/logo.svg"
 ICONSET="$DIST/docslite-compass.iconset"
 
@@ -38,12 +38,12 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
 <plist version="1.0">
 <dict>
   <key>CFBundleDevelopmentRegion</key><string>en</string>
-  <key>CFBundleDisplayName</key><string>docslite Compass</string>
+  <key>CFBundleDisplayName</key><string>Docslite Desktop</string>
   <key>CFBundleExecutable</key><string>docslite-compass</string>
   <key>CFBundleIdentifier</key><string>io.github.hieudoanm.docslite.compass</string>
   <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
   <key>CFBundleIconFile</key><string>docslite-compass</string>
-  <key>CFBundleName</key><string>docslite Compass</string>
+  <key>CFBundleName</key><string>Docslite Desktop</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>0.0.1</string>
   <key>CFBundleVersion</key><string>1</string>
@@ -85,10 +85,10 @@ DMG="$DIST/docslite-compass-macos-$ARCH.dmg"
 STAGING="$DIST/dmg-staging-$ARCH"
 rm -rf "$DMG" "$DMG.sha256" "$STAGING"
 mkdir -p "$STAGING"
-cp -R "$APP" "$STAGING/docslite Compass.app"
+cp -R "$APP" "$STAGING/Docslite Desktop.app"
 ln -sf /Applications "$STAGING/Applications"
 hdiutil create \
-  -volname "docslite Compass" \
+  -volname "Docslite Desktop" \
   -srcfolder "$STAGING" \
   -ov -format UDZO \
   "$DMG"

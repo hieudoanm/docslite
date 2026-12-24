@@ -53,7 +53,7 @@ fn top_bar(s: &State, k: &Kit) -> El {
             col()
                 .gap(1.0)
                 .child(
-                    text("docslite Compass")
+                    text("Docslite Desktop")
                         .font(k.ty.body_medium)
                         .color(k.c.text_base),
                 )
@@ -61,6 +61,14 @@ fn top_bar(s: &State, k: &Kit) -> El {
         )
         .child(el().grow(1.0))
         .child(text(db_name).font(k.ty.caption()).color(k.c.text_faint))
+        .child(
+            Button::new(s.theme.label())
+                .variant(ButtonVariant::Ghost)
+                .control_size(ControlSize::Small)
+                .on_press(|s: &mut State| s.theme = s.theme.cycle())
+                .build(k)
+                .key("tb-theme"),
+        )
         .child(
             small("Open…")
                 .on_press(|s: &mut State| s.open_prompting())
@@ -364,7 +372,7 @@ fn welcome(_s: &State, k: &Kit) -> El {
         .justify_center()
         .gap(12.0)
         .child(
-            text("docslite Compass")
+            text("Docslite Desktop")
                 .font(k.ty.ui_medium)
                 .color(k.c.text_base),
         )

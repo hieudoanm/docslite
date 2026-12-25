@@ -28,6 +28,19 @@ let page = db.find_opts("users", &json!({}),
 | `update` / `update_many` / `upsert` / `replace_one`                   | mutations                                           |
 | `remove` / `remove_one` / `drop_collection` / `count` / `collections` | deletion + stats                                    |
 | `export` / `import` / `compact`                                       | JSON dump/restore, format upgrade                   |
+| `json_to_xml` / `xml_to_json`                                         | data-shaped JSON ↔ XML conversion                   |
+| `generate_json_schema` / `validate_json_schema`                       | schema inference and structured validation reports  |
+
+## Data utilities
+
+`json_to_xml(value, root)` writes data-shaped XML: object keys become elements,
+arrays use repeated `<item>` children, `@` keys become attributes and `#text` is
+character data. `xml_to_json` applies the inverse mapping and infers scalar-like
+text; `xml_to_json_with_options(xml, false)` preserves strings.
+`generate_json_schema` infers draft 2020-12 schemas from sample JSON, and
+`validate_json_schema` returns `{"valid": bool, "errors": [...]}` reports. The
+XML mapping is intentionally data-shaped and not fully lossless: empty objects,
+arrays, strings and nulls all serialize as empty elements.
 
 ## Queries
 

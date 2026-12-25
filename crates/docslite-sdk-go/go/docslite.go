@@ -241,13 +241,72 @@ func (d *Db) Export() (json.RawMessage, error) {
 	return d.call(map[string]any{"op": "export"})
 }
 
-// Import merges a JSON export into the database.
-func (d *Db) Import(data json.RawMessage) (bool, error) {
-	return callJSON[bool](d, map[string]any{"op": "import", "collection": "", "data": json.RawMessage(data)})
+// Import merges a JSON export into the database and returns documents written.
+func (d *Db) Import(data json.RawMessage) (int64, error) {
+	return callJSON[int64](d, map[string]any{"op": "import", "collection": "", "data": json.RawMessage(data)})
 }
 
 // Compact rewrites the file in compact form (no-op for in-memory DBs).
 func (d *Db) Compact() error {
 	_, err := d.call(map[string]any{"op": "compact", "collection": ""})
 	return err
+}
+
+func utility(req map[string]any) (json.RawMessage, error) {
+	db := Memory()
+	defer db.Close()
+	return db.call(req)
+}
+
+// JSONToXML converts a JSON-compatible value to data-shaped XML. An empty
+// root uses "root".
+func JSONToXML(doc any, root string) (string, error) {
+	if root == "" {
+		root = "root"
+	}
+	raw, err := utility(map[string]any{"op": "json_to_xml", "doc": doc, "root": root})
+	if err != nil {
+		return "", err
+	}
+	return unmarshal[string](raw)
+}
+
+// XMLToJSON converts data-shaped XML to a JSON object keyed by its root name.
+// inferScalars controls boolean/null/number inference for XML text.
+func XMLToJSON(xml string, inferScalars bool) (map[string]any, error) {
+	raw, err := utility(map[string]any{"op": "xml_to_json", "xml": xml, "infer_scalars": inferScalars})
+	if err != nil {
+		return nil, err
+	}
+	return unmarshal[map[string]any](raw)
+}
+
+// GenerateJSONSchema infers a draft 2020-12 JSON Schema from doc.
+func GenerateJSONSchema(doc any) (map[string]any, error) {
+	raw, err := utility(map[string]any{"op": "schema_generate", "doc": doc})
+	if err != nil {
+		return nil, err
+	}
+	return unmarshal[map[string]any](raw)
+}
+
+// SchemaValidationError is one JSON Schema validation failure.
+type SchemaValidationError struct {
+	Path    string `json:"path"`
+	Message string `json:"message"`
+}
+
+// SchemaValidationReport is returned by ValidateJSONSchema.
+type SchemaValidationReport struct {
+	Valid  bool                    `json:"valid"`
+	Errors []SchemaValidationError `json:"errors"`
+}
+
+// ValidateJSONSchema validates doc against schema and returns every validation error.
+func ValidateJSONSchema(schema, doc any) (SchemaValidationReport, error) {
+	raw, err := utility(map[string]any{"op": "schema_validate", "schema": schema, "doc": doc})
+	if err != nil {
+		return SchemaValidationReport{}, err
+	}
+	return unmarshal[SchemaValidationReport](raw)
 }

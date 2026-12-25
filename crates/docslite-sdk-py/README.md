@@ -45,6 +45,12 @@ db.collections()
 data = db.export()          # {"collection": [doc, ...]}
 db.import_(data)            # merge by _id
 db.compact()                # rewrite file in current format
+
+# Standalone data utilities:
+xml = docslite.json_to_xml({"user": {"name": "Ada", "age": 36}}, "user")
+data = docslite.xml_to_json(xml)
+schema = docslite.generate_json_schema({"name": "Ada", "age": 36})
+report = docslite.validate_json_schema(schema, {"name": "Ada", "age": 36})
 ```
 
 All filters/updates are the same Mongo-ish JSON docslite accepts on the CLI

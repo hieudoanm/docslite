@@ -41,6 +41,8 @@ ships as a CLI, a Rust library, and SDKs for Node.js/React, Python and Go.
 - **Studio UI** — `docslite studio` serves a local web UI (browse, query,
   insert, delete) on `http://127.0.0.1:7700`
 - **Import/export** — whole-database JSON or JSONL dumps, merge-by-`_id` imports
+- **Data utilities** — JSON ↔ XML conversion plus JSON Schema generation and
+  validation
 - **One static binary** — no server, no daemon, no runtime dependencies
 - **Four front-ends** — CLI, Rust library (`docslite-core`), WASM
   (`@docslite/sdk`), Python (`docslite-sdk`) and Go (cgo) SDKs
@@ -84,33 +86,44 @@ docslite --db app.db.json update users '{"name":"bob"}' '{"$set":{"city":"HN"},"
 docslite --db app.db.json update-many users '{}' '{"$push":{"tags":"active"}}'
 docslite --db app.db.json count users
 docslite --db app.db.json remove users '{"name":"bob"}'
+
+# Standalone data utilities (no --db needed)
+docslite json-to-xml user.json --root user -o user.xml
+docslite xml-to-json user.xml -o user.json
+docslite schema-generate user.json -o user.schema.json
+docslite schema-validate user.schema.json user.json
 ```
 
 Pass `-` instead of a JSON argument to read it from stdin.
 
-`--db`/`-d` is global; `find`/`find-one` accept `--sort`, `--skip`, `--limit`
-and `--projection`. Full command and operator reference:
+`--db`/`-d` is global and required for database commands; the conversion and
+schema utility commands are standalone. `find`/`find-one` accept `--sort`,
+`--skip`, `--limit` and `--projection`. Full command and operator reference:
 [docs/usage.md](docs/usage.md).
 
-| Command       | Arguments                        | Prints                          |
-| ------------- | -------------------------------- | ------------------------------- |
-| `insert`      | `<collection> <doc-json>`        | the document `_id`              |
-| `insert-many` | `<collection> <docs-json-array>` | the `_id`s as a JSON array      |
-| `find`        | `<collection> [filter-json]`     | matching documents as JSON      |
-| `find-one`    | `<collection> [filter-json]`     | first match or `null`           |
-| `distinct`    | `<collection> <field>`           | sorted unique values            |
-| `update`      | `<collection> <filter> <update>` | `1`/`0` (first match)           |
-| `update-many` | `<collection> <filter> <update>` | number updated                  |
-| `upsert`      | `<collection> <filter> <update>` | new `_id`, or `updated`         |
-| `replace-one` | `<collection> <filter> <doc>`    | `1`/`0`                         |
-| `remove`      | `<collection> [filter-json]`     | number removed                  |
-| `count`       | `<collection> [filter-json]`     | number of matches               |
-| `collections` | —                                | collection names                |
-| `drop`        | `<collection>`                   | `true`/`false`                  |
-| `export`      | `[out \| -] [--jsonl]`           | whole DB as JSON / JSONL        |
-| `import`      | `<file \| ->`                    | documents written (merge `_id`) |
-| `compact`     | —                                | rewrites the file               |
-| `studio`      | `[--port N]`                     | local web UI on `:7700`         |
+| Command           | Arguments                        | Prints                             |
+| ----------------- | -------------------------------- | ---------------------------------- |
+| `insert`          | `<collection> <doc-json>`        | the document `_id`                 |
+| `insert-many`     | `<collection> <docs-json-array>` | the `_id`s as a JSON array         |
+| `find`            | `<collection> [filter-json]`     | matching documents as JSON         |
+| `find-one`        | `<collection> [filter-json]`     | first match or `null`              |
+| `distinct`        | `<collection> <field>`           | sorted unique values               |
+| `update`          | `<collection> <filter> <update>` | `1`/`0` (first match)              |
+| `update-many`     | `<collection> <filter> <update>` | number updated                     |
+| `upsert`          | `<collection> <filter> <update>` | new `_id`, or `updated`            |
+| `replace-one`     | `<collection> <filter> <doc>`    | `1`/`0`                            |
+| `remove`          | `<collection> [filter-json]`     | number removed                     |
+| `count`           | `<collection> [filter-json]`     | number of matches                  |
+| `collections`     | —                                | collection names                   |
+| `drop`            | `<collection>`                   | `true`/`false`                     |
+| `export`          | `[out \| -] [--jsonl]`           | whole DB as JSON / JSONL           |
+| `import`          | `<file \| ->`                    | documents written (merge `_id`)    |
+| `compact`         | —                                | rewrites the file                  |
+| `studio`          | `[--port N]`                     | local web UI on `:7700`            |
+| `json-to-xml`     | `<input> [--root name] [-o out]` | XML document (no `--db` needed)    |
+| `xml-to-json`     | `<input> [--no-infer] [-o out]`  | JSON document (no `--db` needed)   |
+| `schema-generate` | `<input> [-o out]`               | inferred JSON Schema (no `--db`)   |
+| `schema-validate` | `<schema> <document>`            | JSON validation report (no `--db`) |
 
 ## Storage format
 

@@ -1,3 +1,9 @@
+mod convert;
+mod schema;
+
+pub use convert::{json_to_xml, xml_to_json, xml_to_json_with_options};
+pub use schema::{generate_json_schema, validate_json_schema};
+
 #[cfg(feature = "fs")]
 use redb::{ReadableDatabase, ReadableTable};
 use regex::RegexBuilder;

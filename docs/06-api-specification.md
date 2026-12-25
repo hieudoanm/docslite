@@ -22,6 +22,11 @@ impl Db {
 
 pub fn parse_doc(s: &str) -> io::Result<Value>;
 pub fn obj(fields: &[(&str, Value)]) -> Value;
+pub fn json_to_xml(value: &Value, root_name: &str) -> io::Result<String>;
+pub fn xml_to_json(xml: &str) -> io::Result<Value>;
+pub fn xml_to_json_with_options(xml: &str, infer_scalars: bool) -> io::Result<Value>;
+pub fn generate_json_schema(value: &Value) -> Value;
+pub fn validate_json_schema(schema: &Value, instance: &Value) -> io::Result<Value>;
 ```
 
 Error contract: `io::Error` with `InvalidInput` for malformed documents, update
@@ -39,6 +44,10 @@ update       <collection> <filter> <update>   → 1|0
 update-many  <collection> <filter> <update>   → count
 remove       <collection> [filter-json]       → count
 count        <collection> [filter-json]       → count
+json-to-xml  <input> [--root name] [-o out]   → XML (no --db)
+xml-to-json  <input> [--no-infer] [-o out]    → JSON (no --db)
+schema-generate <input> [-o out]              → JSON Schema (no --db)
+schema-validate <schema> <document>           → validation report (no --db)
 ```
 
 - Exit 0 on success, 1 on runtime/IO error, 2 on usage errors (clap) or missing

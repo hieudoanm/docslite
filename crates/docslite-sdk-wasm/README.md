@@ -93,6 +93,10 @@ import init, {
   collections,
   export_db,
   import_db,
+  json_to_xml,
+  xml_to_json,
+  generate_json_schema,
+  validate_json_schema,
 } from "@docslite/sdk";
 
 await init(); // or initSync() in Node
@@ -101,11 +105,27 @@ open(""); // empty seed = empty db
 insert("users", JSON.stringify({ name: "ann", age: 30 }));
 find("users", JSON.stringify({ age: { $gte: 18 } })); // -> JSON string
 JSON.parse(find_one("users", JSON.stringify({ name: "ann" })));
+
+// Standalone data utilities:
+const xml = JSON.parse(
+  json_to_xml(JSON.stringify({ user: { name: "ann" } }), "user")
+);
+const json = JSON.parse(xml_to_json(xml, true));
+const schema = JSON.parse(
+  generate_json_schema(JSON.stringify({ name: "ann", age: 30 }))
+);
+const report = JSON.parse(
+  validate_json_schema(
+    JSON.stringify(schema),
+    JSON.stringify({ name: "ann", age: 30 })
+  )
+);
 ```
 
 Every export takes and returns `JsValue` strings holding serialized JSON —
-`JSON.parse` the results. Failures come back as `{"error": "..."}` instead of
-throwing.
+`JSON.parse` the results. `json_to_xml` therefore returns a JSON string whose
+parsed value is the XML text. Failures come back as `{"error": "..."}` instead
+of throwing.
 
 Query/update operators match the CLI/core DSL:
 `$eq $ne $gt $gte $lt $lte $in $nin $exists $regex $options $type $size $all $elemMatch $expr`,

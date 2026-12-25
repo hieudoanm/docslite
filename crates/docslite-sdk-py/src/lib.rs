@@ -176,8 +176,36 @@ impl PyDb {
     }
 }
 
+#[pyfunction]
+#[pyo3(signature = (doc, root_name="root"))]
+fn json_to_xml(doc: &str, root_name: &str) -> PyResult<String> {
+    docslite::json_to_xml(&parse(doc)?, root_name).map_err(io_err)
+}
+
+#[pyfunction]
+#[pyo3(signature = (xml, infer_scalars=true))]
+fn xml_to_json(xml: &str, infer_scalars: bool) -> PyResult<String> {
+    let value = docslite::xml_to_json_with_options(xml, infer_scalars).map_err(io_err)?;
+    to_json(&value)
+}
+
+#[pyfunction]
+fn generate_json_schema(doc: &str) -> PyResult<String> {
+    to_json(&docslite::generate_json_schema(&parse(doc)?))
+}
+
+#[pyfunction]
+fn validate_json_schema(schema: &str, doc: &str) -> PyResult<String> {
+    let report = docslite::validate_json_schema(&parse(schema)?, &parse(doc)?).map_err(io_err)?;
+    to_json(&report)
+}
+
 #[pymodule]
 fn _core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<PyDb>()?;
+    m.add_function(wrap_pyfunction!(json_to_xml, m)?)?;
+    m.add_function(wrap_pyfunction!(xml_to_json, m)?)?;
+    m.add_function(wrap_pyfunction!(generate_json_schema, m)?)?;
+    m.add_function(wrap_pyfunction!(validate_json_schema, m)?)?;
     Ok(())
 }

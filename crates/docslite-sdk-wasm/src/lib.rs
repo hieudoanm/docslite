@@ -43,6 +43,13 @@ fn io_err(e: std::io::Error) -> String {
     e.to_string()
 }
 
+fn utility(f: impl FnOnce() -> Result<Value, String>) -> JsValue {
+    match f() {
+        Ok(v) => to_js(v),
+        Err(e) => to_js(json!({ "error": e })),
+    }
+}
+
 fn find_opts_from(v: &Value) -> Result<docslite::FindOpts, String> {
     let mut opts = docslite::FindOpts::default();
     if let Some(obj) = v.as_object() {
@@ -243,5 +250,41 @@ pub fn import_db(data_json: &str) -> JsValue {
     with_db(|db| {
         let data = parse(data_json)?;
         db.import(&data).map(|n| json!(n)).map_err(io_err)
+    })
+}
+
+/// Convert a JSON document string to XML; returns the XML as a JSON string.
+#[wasm_bindgen]
+pub fn json_to_xml(doc_json: &str, root_name: &str) -> JsValue {
+    utility(|| {
+        let doc = parse(doc_json)?;
+        docslite::json_to_xml(&doc, root_name)
+            .map(|xml| json!(xml))
+            .map_err(io_err)
+    })
+}
+
+/// Convert XML to a JSON value. `infer_scalars` controls booleans/null/number inference.
+#[wasm_bindgen]
+pub fn xml_to_json(xml: &str, infer_scalars: bool) -> JsValue {
+    utility(|| docslite::xml_to_json_with_options(xml, infer_scalars).map_err(io_err))
+}
+
+/// Generate a draft 2020-12 JSON Schema from a JSON document string.
+#[wasm_bindgen]
+pub fn generate_json_schema(doc_json: &str) -> JsValue {
+    utility(|| {
+        let doc = parse(doc_json)?;
+        Ok(docslite::generate_json_schema(&doc))
+    })
+}
+
+/// Validate a JSON document string against a JSON Schema string; returns a report object.
+#[wasm_bindgen]
+pub fn validate_json_schema(schema_json: &str, doc_json: &str) -> JsValue {
+    utility(|| {
+        let schema = parse(schema_json)?;
+        let doc = parse(doc_json)?;
+        docslite::validate_json_schema(&schema, &doc).map_err(io_err)
     })
 }

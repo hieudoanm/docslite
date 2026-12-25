@@ -151,6 +151,23 @@ fn run(db: &mut Db, req: &Value) -> Result<Value, String> {
             db.compact().map_err(|e| e.to_string())?;
             json!(true)
         }
+        "json_to_xml" => {
+            let root = req.get("root").and_then(Value::as_str).unwrap_or("root");
+            json!(docslite::json_to_xml(&req_val(req, "doc")?, root).map_err(|e| e.to_string())?)
+        }
+        "xml_to_json" => {
+            let infer = req
+                .get("infer_scalars")
+                .and_then(Value::as_bool)
+                .unwrap_or(true);
+            docslite::xml_to_json_with_options(req_str(req, "xml")?, infer)
+                .map_err(|e| e.to_string())?
+        }
+        "schema_generate" => docslite::generate_json_schema(&req_val(req, "doc")?),
+        "schema_validate" => {
+            docslite::validate_json_schema(&req_val(req, "schema")?, &req_val(req, "doc")?)
+                .map_err(|e| e.to_string())?
+        }
         other => return Err(format!("unknown op {other:?}")),
     })
 }

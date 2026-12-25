@@ -2,17 +2,20 @@
 
 ## CLI (`docslite`)
 
-| Command       | Arguments                        | Result                    |
-| ------------- | -------------------------------- | ------------------------- |
-| `insert`      | `<collection> <doc>`             | prints the document `_id` |
-| `find`        | `<collection> [filter]`          | JSON array of matches     |
-| `update`      | `<collection> <filter> <update>` | `1`/`0`, first match only |
-| `update-many` | `<collection> <filter> <update>` | count of updated docs     |
-| `remove`      | `<collection> [filter]`          | count of removed docs     |
-| `count`       | `<collection> [filter]`          | count of matches          |
+| Command                               | Arguments                        | Result                    |
+| ------------------------------------- | -------------------------------- | ------------------------- |
+| `insert`                              | `<collection> <doc>`             | prints the document `_id` |
+| `find`                                | `<collection> [filter]`          | JSON array of matches     |
+| `update`                              | `<collection> <filter> <update>` | `1`/`0`, first match only |
+| `update-many`                         | `<collection> <filter> <update>` | count of updated docs     |
+| `remove`                              | `<collection> [filter]`          | count of removed docs     |
+| `count`                               | `<collection> [filter]`          | count of matches          |
+| `json-to-xml` / `xml-to-json`         | `<input>`                        | standalone conversion     |
+| `schema-generate` / `schema-validate` | `<input>` / `<schema> <doc>`     | JSON Schema utilities     |
 
-`--db <file>` / `-d` is a global flag. Any JSON argument accepts `-` to read
-from stdin. Empty or `{}` filter matches all documents.
+`--db <file>` / `-d` is a global flag required by database commands. Any JSON
+argument accepts `-` to read from stdin. Conversion and schema commands are
+standalone. Empty or `{}` filter matches all documents.
 
 ## Query language
 
@@ -30,7 +33,8 @@ intermediate objects.
 
 `Db::open`, `insert`/`insert_many`, `find`/`find_opts` (sort, skip, limit),
 `update`/`update_many`, `remove`/`remove_one`, `count`, `collections`, plus
-`parse_doc`/`obj` helpers.
+`parse_doc`/`obj` helpers, plus standalone `json_to_xml`/`xml_to_json` and
+`generate_json_schema`/`validate_json_schema` utilities.
 
 ## Persistence
 

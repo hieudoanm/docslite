@@ -15,7 +15,10 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 
 use clap::{Parser, Subcommand};
-use docslite::{Db, FindOpts, parse_doc};
+use docslite::{
+    Db, FindOpts, generate_json_schema, json_to_xml, parse_doc, validate_json_schema, xml_to_json,
+    xml_to_json_with_options,
+};
 use serde_json::Value;
 
 mod studio;
@@ -117,6 +120,35 @@ enum Commands {
     },
     /// Import a JSON export, merging by _id. Reads a file or `-` for stdin.
     Import { input: String },
+    /// Convert JSON to XML. Input is a file, inline JSON, or `-` for stdin.
+    JsonToXml {
+        input: String,
+        /// Root XML element name.
+        #[arg(long, default_value = "root")]
+        root: String,
+        /// Write to a file instead of stdout (`-` = stdout).
+        #[arg(short, long)]
+        output: Option<String>,
+    },
+    /// Convert XML to JSON. Input is a file, inline XML, or `-` for stdin.
+    XmlToJson {
+        input: String,
+        /// Keep all XML text and attributes as strings instead of inferring scalars.
+        #[arg(long)]
+        no_infer: bool,
+        /// Write to a file instead of stdout (`-` = stdout).
+        #[arg(short, long)]
+        output: Option<String>,
+    },
+    /// Generate a JSON Schema from a JSON document. Input is a file, inline JSON, or `-`.
+    SchemaGenerate {
+        input: String,
+        /// Write to a file instead of stdout (`-` = stdout).
+        #[arg(short, long)]
+        output: Option<String>,
+    },
+    /// Validate a JSON document against a JSON Schema; prints a JSON report.
+    SchemaValidate { schema: String, document: String },
     /// Rewrite the DB file in place (`.docslite` files become the binary format).
     Compact,
     /// Serve a local web UI to browse and edit the database.
@@ -145,6 +177,45 @@ fn read_text(arg: &str) -> io::Result<String> {
     } else {
         std::fs::read_to_string(arg)
     }
+}
+
+fn looks_inline_document(arg: &str) -> bool {
+    let text = arg.trim_start();
+    matches!(
+        text.chars().next(),
+        Some('{' | '[' | '<' | '"' | '-' | '0'..='9')
+    ) || matches!(text, "true" | "false" | "null")
+}
+
+fn read_document(arg: &str) -> io::Result<String> {
+    if arg == "-" {
+        let mut buf = String::new();
+        io::stdin().read_to_string(&mut buf)?;
+        return Ok(buf);
+    }
+    match std::fs::read_to_string(arg) {
+        Ok(text) => Ok(text),
+        Err(_) if looks_inline_document(arg) => Ok(arg.to_owned()),
+        Err(e) => Err(e),
+    }
+}
+
+fn write_output(text: &str, output: Option<&str>) -> io::Result<()> {
+    match output {
+        None | Some("-") => print!("{text}"),
+        Some(path) => std::fs::write(path, text)?,
+    }
+    Ok(())
+}
+
+fn requires_db(command: &Commands) -> bool {
+    !matches!(
+        command,
+        Commands::JsonToXml { .. }
+            | Commands::XmlToJson { .. }
+            | Commands::SchemaGenerate { .. }
+            | Commands::SchemaValidate { .. }
+    )
 }
 
 fn print_json(v: &Value) {
@@ -181,9 +252,58 @@ fn find_opts(
     })
 }
 
-fn run(cli: Cli, db_path: PathBuf) -> io::Result<()> {
+fn run_utility(command: Commands) -> io::Result<()> {
+    match command {
+        Commands::JsonToXml {
+            input,
+            root,
+            output,
+        } => {
+            let json = parse_doc(read_document(&input)?.trim())?;
+            write_output(&json_to_xml(&json, &root)?, output.as_deref())
+        }
+        Commands::XmlToJson {
+            input,
+            no_infer,
+            output,
+        } => {
+            let xml = read_document(&input)?;
+            let json = if no_infer {
+                xml_to_json_with_options(&xml, false)?
+            } else {
+                xml_to_json(&xml)?
+            };
+            let text = format!("{}\n", serde_json::to_string_pretty(&json).unwrap());
+            write_output(&text, output.as_deref())
+        }
+        Commands::SchemaGenerate { input, output } => {
+            let json = parse_doc(read_document(&input)?.trim())?;
+            let schema = generate_json_schema(&json);
+            let text = format!("{}\n", serde_json::to_string_pretty(&schema).unwrap());
+            write_output(&text, output.as_deref())
+        }
+        Commands::SchemaValidate { schema, document } => {
+            let schema = parse_doc(read_document(&schema)?.trim())?;
+            let document = parse_doc(read_document(&document)?.trim())?;
+            print_json(&validate_json_schema(&schema, &document)?);
+            Ok(())
+        }
+        _ => unreachable!("database command passed to run_utility"),
+    }
+}
+
+fn run(cli: Cli, db_path: Option<PathBuf>) -> io::Result<()> {
+    if !requires_db(&cli.command) {
+        return run_utility(cli.command);
+    }
+    let db_path = db_path
+        .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "--db <file> is required"))?;
     let mut db = Db::open(db_path)?;
     match cli.command {
+        Commands::JsonToXml { .. }
+        | Commands::XmlToJson { .. }
+        | Commands::SchemaGenerate { .. }
+        | Commands::SchemaValidate { .. } => unreachable!("utility command requires no database"),
         Commands::Insert { collection, doc } => {
             let id = db.insert(&collection, read_json(&doc)?)?;
             println!("{id}");
@@ -317,10 +437,11 @@ fn run(cli: Cli, db_path: PathBuf) -> io::Result<()> {
 
 fn main() -> ExitCode {
     let cli = Cli::parse();
-    let Some(db) = cli.db.clone() else {
-        eprintln!("error: --db <file> is required");
+    if requires_db(&cli.command) && cli.db.is_none() {
+        eprintln!("error: --db <file> is required for database commands");
         return ExitCode::from(2);
-    };
+    }
+    let db = cli.db.clone();
     match run(cli, db) {
         Ok(()) => ExitCode::SUCCESS,
         Err(e) => {

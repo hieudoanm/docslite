@@ -11,9 +11,22 @@ Usage:
 
 import json
 
-from docslite._core import _Db
+from docslite._core import (
+    _Db,
+    generate_json_schema as _generate_json_schema,
+    json_to_xml as _json_to_xml,
+    validate_json_schema as _validate_json_schema,
+    xml_to_json as _xml_to_json,
+)
 
-__all__ = ["Db", "connect"]
+__all__ = [
+    "Db",
+    "connect",
+    "generate_json_schema",
+    "json_to_xml",
+    "validate_json_schema",
+    "xml_to_json",
+]
 
 
 def _dumps(v) -> str:
@@ -109,6 +122,26 @@ class Db:
 
     def export(self) -> dict:
         return _loads(self._db.export())
+
+
+def json_to_xml(doc, root_name: str = "root") -> str:
+    """Convert a JSON-compatible Python value to data-shaped XML."""
+    return _json_to_xml(_dumps(doc), root_name)
+
+
+def xml_to_json(xml: str, *, infer_scalars: bool = True):
+    """Convert data-shaped XML to a Python value."""
+    return _loads(_xml_to_json(xml, infer_scalars))
+
+
+def generate_json_schema(doc) -> dict:
+    """Infer a draft 2020-12 JSON Schema from one JSON-compatible value."""
+    return _loads(_generate_json_schema(_dumps(doc)))
+
+
+def validate_json_schema(schema: dict, doc) -> dict:
+    """Validate a value against a JSON Schema and return a structured report."""
+    return _loads(_validate_json_schema(_dumps(schema), _dumps(doc)))
 
 
 def connect(path: str) -> Db:

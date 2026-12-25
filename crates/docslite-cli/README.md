@@ -19,8 +19,10 @@ on the repo's GitHub releases.
 docslite --db <file> <command> [args]
 ```
 
-`--db`/`-d` is global and required. JSON arguments accept `-` to read from
-stdin. Diagnostics go to stderr; stdout carries only command output.
+`--db`/`-d` is global and required for database commands. JSON arguments accept
+`-` to read from stdin. The conversion/schema utilities are standalone and do
+not require `--db`. Diagnostics go to stderr; stdout carries only command
+output.
 
 ```sh
 docslite --db app.docslite insert users '{"name":"ada"}'
@@ -28,6 +30,11 @@ docslite --db app.docslite find users '{"age":{"$gte":30}}' --projection '{"name
 docslite --db app.docslite update users '{"name":"ada"}' '{"$set":{"city":"HN"}}'
 docslite --db app.docslite export backup.json
 docslite --db app.docslite import backup.json
+
+docslite json-to-xml user.json --root user -o user.xml
+docslite xml-to-json user.xml -o user.json
+docslite schema-generate user.json -o user.schema.json
+docslite schema-validate user.schema.json user.json
 ```
 
 | Command                                             | Notes                                                 |
@@ -39,6 +46,8 @@ docslite --db app.docslite import backup.json
 | `remove` / `count` / `collections` / `drop`         |                                                       |
 | `export` / `import`                                 | whole-DB JSON, merges by `_id`                        |
 | `compact`                                           | rewrites the file (upgrades JSON `.docslite` to redb) |
+| `json-to-xml` / `xml-to-json`                       | standalone conversion, no `--db` required             |
+| `schema-generate` / `schema-validate`               | standalone JSON Schema utilities                      |
 
 Exit codes: `0` success, `1` runtime error, `2` usage error (missing `--db`, bad
 flags — clap owns these).

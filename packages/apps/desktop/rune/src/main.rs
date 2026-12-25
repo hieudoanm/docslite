@@ -30,7 +30,7 @@ fn main() {
             if let Some(p) = path {
                 s.open_path(p);
                 if let Some(coll) = collection {
-                    s.select_collection(&coll);
+                    s.select_collection(coll);
                     if let Some(f) = filter {
                         s.query = rune::TextEdit::new(f);
                         s.run_query();

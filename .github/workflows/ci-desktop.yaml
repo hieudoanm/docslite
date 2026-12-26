@@ -62,37 +62,76 @@ jobs:
 
       - name: Test
         run: cargo test
-
-  app-build:
-    name: App - Build (macOS .app)
-    runs-on: macos-latest
-
+  rune-build:
+    name: Rune - Build ${{ matrix.target }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            target: aarch64-apple-darwin
+          - os: macos-latest
+            target: x86_64-apple-darwin
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+          - os: windows-11-arm
+            target: aarch64-pc-windows-msvc
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v7.0.1
 
-      - name: Setup Rust
+      - name: Set up Rust
         uses: dtolnay/rust-toolchain@stable
 
-      - name: Install rsvg-convert
-        run: brew install librsvg
-
       - name: Cache cargo
-        uses: actions/cache@v6.1.0
+        uses: Swatinem/rust-cache@v2.9.3
         with:
-          path: |
-            ~/.cargo/registry
-            ~/.cargo/git
-            packages/apps/desktop/rune/target
-          key:
-            ${{ runner.os }}-docslite-compass-${{
-            hashFiles('packages/apps/desktop/rune/Cargo.lock') }}
+          workspaces: packages/apps/desktop/rune
+          key: ${{ matrix.target }}
 
-      - name: Package Docslite Desktop.app + DMG
-        run: ./scripts/package-app.sh
+      - name: Package .app + DMG (macOS)
+        if: runner.os == 'macOS'
+        working-directory: packages/apps/desktop/rune
+        shell: bash
+        run: ./scripts/package-app.sh ${{ matrix.target }}
 
-      - name: Upload artifact
+      - name: Build release executable (Windows)
+        if: runner.os == 'Windows'
+        working-directory: packages/apps/desktop/rune
+        shell: bash
+        run: |
+          rustup target add ${{ matrix.target }}
+          cargo build --release --locked --target ${{ matrix.target }}
+
+      - name: Stage Windows artifact
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          mkdir -p dist-rune
+          target_dir="$(cd packages/apps/desktop/rune && cargo metadata --format-version 1 --no-deps | tr ',' '\n' | sed -n 's/.*"target_directory":"\([^"]*\)".*/\1/p' | head -1)"
+          cp "$target_dir/${{ matrix.target }}/release/docslite-compass.exe" "dist-rune/docslite-compass-${{ matrix.target }}.exe"
+          cd dist-rune && sha256sum "docslite-compass-${{ matrix.target }}.exe" > "docslite-compass-${{ matrix.target }}.exe.sha256"
+
+      - name: Upload macOS artifact
+        if: runner.os == 'macOS'
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: docslite-compass-macos-arm64
-          path: packages/apps/desktop/rune/target/dist/docslite-compass-macos-*.dmg*
+          name: docslite-compass-${{ matrix.target }}
+          path: |
+            packages/apps/desktop/rune/target/dist/docslite-compass-${{ matrix.target }}.dmg
+            packages/apps/desktop/rune/target/dist/docslite-compass-${{ matrix.target }}.dmg.sha256
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Upload Windows artifact
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: docslite-compass-${{ matrix.target }}
+          path: |
+            dist-rune/docslite-compass-${{ matrix.target }}.exe
+            dist-rune/docslite-compass-${{ matrix.target }}.exe.sha256
+          if-no-files-found: error
+          retention-days: 7

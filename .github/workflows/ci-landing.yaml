@@ -82,6 +82,10 @@ jobs:
         working-directory: packages/landing
         run: pnpm run lint
 
+      - name: Test landing with coverage
+        working-directory: packages/landing
+        run: pnpm run test:coverage
+
       - name: Build landing (Next.js static export)
         working-directory: packages/landing
         run: pnpm run build

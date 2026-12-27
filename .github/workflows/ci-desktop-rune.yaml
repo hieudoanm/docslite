@@ -1,4 +1,4 @@
-name: CI / Desktop
+name: CI / Desktop Rune
 
 permissions:
   contents: read
@@ -10,13 +10,13 @@ on:
       - 'packages/apps/desktop/rune/**'
       - 'crates/docslite-core/**'
       - 'assets/**'
-      - '.github/workflows/ci-desktop.yaml'
+      - '.github/workflows/ci-desktop-rune.yaml'
   pull_request:
     paths:
       - 'packages/apps/desktop/rune/**'
       - 'crates/docslite-core/**'
       - 'assets/**'
-      - '.github/workflows/ci-desktop.yaml'
+      - '.github/workflows/ci-desktop-rune.yaml'
   workflow_dispatch:
 
 concurrency:

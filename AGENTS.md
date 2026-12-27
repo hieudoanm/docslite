@@ -73,8 +73,9 @@ Cargo workspace (`resolver = "2"`, `workspace.package` MIT):
 
 Workflows: `ci-cli.yaml` (fmt+clippy+test+audit on ubuntu; release matrix macos
 arm64/x86_64, ubuntu, windows; `cli-docslite-<target>` artifacts),
-`ci-desktop.yaml` (macOS: fmt+clippy+test for `packages/apps/desktop/rune` plus
-a packaged `Docslite Desktop.app` artifact), `ci-sdk-{wasm,python,go}.yaml` (SDK
-packages → `cli-docslite-{wasm,py,go-*}` artifacts), `ci-landing.yaml` (GitHub
-Pages from `packages/landing`, base path `/docslite/`), `ci-release.yaml`
-(dispatch recreates the `latest` GitHub release from RELEASE.md).
+`ci-desktop-rune.yaml` (macOS: fmt+clippy+test for `packages/apps/desktop/rune`
+plus a packaged `Docslite Desktop.app` artifact), `ci-sdk-{wasm,python,go}.yaml`
+(SDK packages → `cli-docslite-{wasm,py,go-*}` artifacts), `ci-landing.yaml`
+(GitHub Pages from `packages/landing`, base path `/docslite/`),
+`ci-release.yaml` (dispatch recreates the `latest` GitHub release from
+RELEASE.md).

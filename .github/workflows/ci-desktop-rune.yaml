@@ -32,11 +32,14 @@ defaults:
 jobs:
   app-quality:
     name: App - Quality
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7.0.1
+
+      - name: Install Linux system dependencies
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends cmake libx11-dev libxcb1-dev libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev libxkbcommon-dev libwayland-dev wayland-protocols
 
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@stable

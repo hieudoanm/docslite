@@ -2,9 +2,15 @@ name: CI / SDK - Python
 
 'on':
   push:
+    paths:
+      - '.github/workflows/ci-sdk-python.yaml'
+      - '.ovm.toml'
     branches:
       - master
   pull_request:
+    paths:
+      - '.github/workflows/ci-sdk-python.yaml'
+      - '.ovm.toml'
     branches:
       - master
   workflow_dispatch:

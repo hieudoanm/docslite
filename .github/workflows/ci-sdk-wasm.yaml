@@ -2,9 +2,21 @@ name: CI / SDK - WASM
 
 'on':
   push:
+    paths:
+      - '.github/workflows/ci-sdk-wasm.yaml'
+      - '.ovm.toml'
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - turbo.json
     branches:
       - master
   pull_request:
+    paths:
+      - '.github/workflows/ci-sdk-wasm.yaml'
+      - '.ovm.toml'
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - turbo.json
     branches:
       - master
   workflow_dispatch:

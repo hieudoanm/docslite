@@ -10,6 +10,8 @@
 //! docslite --db app.docslite import backup.json
 //! ```
 
+mod figlet;
+
 use std::io::{self, Read};
 use std::path::PathBuf;
 use std::process::ExitCode;
@@ -436,6 +438,7 @@ fn run(cli: Cli, db_path: Option<PathBuf>) -> io::Result<()> {
 }
 
 fn main() -> ExitCode {
+    eprintln!("{}", figlet::self_banner());
     let cli = Cli::parse();
     if requires_db(&cli.command) && cli.db.is_none() {
         eprintln!("error: --db <file> is required for database commands");

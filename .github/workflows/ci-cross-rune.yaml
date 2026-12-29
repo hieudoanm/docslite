@@ -7,16 +7,16 @@ on:
   push:
     branches: ['master']
     paths:
-      - 'packages/apps/desktop/rune/**'
+      - 'packages/apps/cross/rune/**'
       - 'crates/docslite-core/**'
       - 'assets/**'
-      - '.github/workflows/ci-desktop-rune.yaml'
+      - '.github/workflows/ci-cross-rune.yaml'
   pull_request:
     paths:
-      - 'packages/apps/desktop/rune/**'
+      - 'packages/apps/cross/rune/**'
       - 'crates/docslite-core/**'
       - 'assets/**'
-      - '.github/workflows/ci-desktop-rune.yaml'
+      - '.github/workflows/ci-cross-rune.yaml'
   workflow_dispatch:
 
 concurrency:
@@ -27,7 +27,7 @@ concurrency:
 
 defaults:
   run:
-    working-directory: packages/apps/desktop/rune
+    working-directory: packages/apps/cross/rune
 
 jobs:
   app-quality:
@@ -55,10 +55,10 @@ jobs:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
-            packages/apps/desktop/rune/target
+            packages/apps/cross/rune/target
           key:
             ${{ runner.os }}-docslite-compass-${{
-            hashFiles('packages/apps/desktop/rune/Cargo.lock') }}
+            hashFiles('packages/apps/cross/rune/Cargo.lock') }}
 
       - name: Format check
         run: cargo fmt -- --check
@@ -97,13 +97,13 @@ jobs:
         run: ovm component add --target "${{ matrix.target }}"
       - name: Package .app + DMG (macOS)
         if: runner.os == 'macOS'
-        working-directory: packages/apps/desktop/rune
+        working-directory: packages/apps/cross/rune
         shell: bash
         run: ./scripts/package-app.sh ${{ matrix.target }}
 
       - name: Build release executable (Windows)
         if: runner.os == 'Windows'
-        working-directory: packages/apps/desktop/rune
+        working-directory: packages/apps/cross/rune
         shell: bash
         run: |
           cargo build --release --locked --target ${{ matrix.target }}
@@ -113,7 +113,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p dist-rune
-          target_dir="$(cd packages/apps/desktop/rune && cargo metadata --format-version 1 --no-deps | tr ',' '\n' | sed -n 's/.*"target_directory":"\([^"]*\)".*/\1/p' | head -1)"
+          target_dir="$(cd packages/apps/cross/rune && cargo metadata --format-version 1 --no-deps | tr ',' '\n' | sed -n 's/.*"target_directory":"\([^"]*\)".*/\1/p' | head -1)"
           cp "$target_dir/${{ matrix.target }}/release/docslite-compass.exe" "dist-rune/docslite-compass-${{ matrix.target }}.exe"
           cd dist-rune && sha256sum "docslite-compass-${{ matrix.target }}.exe" > "docslite-compass-${{ matrix.target }}.exe.sha256"
 
@@ -123,8 +123,8 @@ jobs:
         with:
           name: docslite-compass-${{ matrix.target }}
           path: |
-            packages/apps/desktop/rune/target/dist/docslite-compass-${{ matrix.target }}.dmg
-            packages/apps/desktop/rune/target/dist/docslite-compass-${{ matrix.target }}.dmg.sha256
+            packages/apps/cross/rune/target/dist/docslite-compass-${{ matrix.target }}.dmg
+            packages/apps/cross/rune/target/dist/docslite-compass-${{ matrix.target }}.dmg.sha256
           if-no-files-found: error
           retention-days: 7
 

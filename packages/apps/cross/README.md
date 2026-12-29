@@ -1,4 +1,4 @@
-# packages/apps/desktop
+# packages/apps/cross
 
 Native desktop applications for docslite — one app per leaf directory, each
 self-contained (own docs, scripts and build setup).

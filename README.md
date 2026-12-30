@@ -16,17 +16,6 @@ docslite is an embedded document database in a single file — a Mongo-ish subse
 of the MongoDB API in one Rust binary. No server, no runtime dependencies. It
 ships as a CLI, a Rust library, and SDKs for Node.js/React, Python and Go.
 
-## Table of Contents
-
-- [Features](#features)
-- [Get Started](#get-started)
-- [Usage](#usage)
-- [Storage format](#storage-format)
-- [SDKs](#sdks)
-- [As a library](#as-a-library)
-- [Development](#development)
-- [License](#license)
-
 ## Features
 
 - **Mongo-ish queries** — equality shorthand plus
@@ -61,20 +50,6 @@ Prebuilt binaries for Linux, macOS (arm64 + x86_64) and Windows, plus the WASM
 bundle and Python/Go SDKs, are attached to
 [releases](https://github.com/hieudoanm/docslite/releases) — see
 [RELEASE.md](RELEASE.md) for the full asset list.
-
-### From source
-
-```sh
-git clone https://github.com/hieudoanm/docslite.git
-cd docslite
-cargo build --release   # binary: target/release/docslite
-```
-
-Or install from your local checkout:
-
-```sh
-./scripts/install-local.sh
-```
 
 ## Usage
 
@@ -156,32 +131,6 @@ let adults = db.find("users", &json!({"age": {"$gte": 18}}));
 
 See [docs/usage.md](docs/usage.md) for the full query/update reference and
 [docs/development.md](docs/development.md) for building and layout.
-
-## Development
-
-```sh
-cargo build --release          # binary: target/release/docslite
-cargo test --workspace
-cargo clippy --workspace --all-targets -- -D warnings
-cargo fmt --all -- --check
-make build|release|run|test|clippy|fmt|ci|install|clean
-```
-
-The workspace: `docslite-core` (the whole database — `Db`, query matcher, update
-applier, redb/JSON persistence), `docslite-cli` (thin clap layer), and
-`docslite-sdk-{wasm,py,go}`.
-
-## Repository layout
-
-```
-crates/                  # docslite-core (lib) + docslite-cli (binary)
-                         # + docslite-sdk-{wasm,py,go} (@docslite/sdk, docslite-sdk, Go cgo)
-examples/                # runnable Node/React/Python/Go apps mirroring the blog tutorials
-packages/landing/        # Next.js site → GitHub Pages
-docs/                    # usage, development, design series (00–12)
-assets/                  # branding + demo assets (svg → png via svg-to-png.sh)
-scripts/                 # install helpers
-```
 
 ## License
 

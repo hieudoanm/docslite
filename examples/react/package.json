@@ -1,5 +1,5 @@
 {
-  "name": "docslite-example-react",
+  "name": "@docslite/example-react",
   "private": true,
   "type": "module",
   "scripts": {
